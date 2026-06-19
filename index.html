@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Library Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    display:flex;
+    background:#f4f6f9;
+}
+
+.sidebar{
+    width:240px;
+    height:100vh;
+    background:#1e293b;
+    color:white;
+    position:fixed;
+    left:0;
+    top:0;
+    padding:20px;
+}
+
+.sidebar h1{
+    margin-bottom:30px;
+    text-align:center;
+}
+
+.sidebar ul{
+    list-style:none;
+}
+
+.sidebar ul li{
+    padding:15px;
+    margin:10px 0;
+    background:#334155;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.sidebar ul li:hover{
+    background:#475569;
+}
+
+.main{
+    margin-left:240px;
+    width:100%;
+    padding:20px;
+}
+
+.header{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+.card h2{
+    color:#2563eb;
+}
+
+.card h1{
+    margin-top:10px;
+}
+
+.section{
+    background:white;
+    margin-top:20px;
+    padding:20px;
+    border-radius:10px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    background:#2563eb;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th{
+    background:#2563eb;
+    color:white;
+    padding:10px;
+}
+
+table td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.available{
+    color:green;
+    font-weight:bold;
+}
+
+.issued{
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h1>Library</h1>
+
+<ul>
+<li>Dashboard</li>
+<li>Books</li>
+<li>Members</li>
+<li>Issue Books</li>
+<li>Return Books</li>
+<li>History</li>
+</ul>
+</div>
+
+<div class="main">
+
+<div class="header">
+<h1>Digital Library Management System</h1>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h2>Total Books</h2>
+<h1 id="totalBooks">0</h1>
+</div>
+
+<div class="card">
+<h2>Available Books</h2>
+<h1 id="availableBooks">0</h1>
+</div>
+
+<div class="card">
+<h2>Issued Books</h2>
+<h1 id="issuedBooks">0</h1>
+</div>
+
+<div class="card">
+<h2>Total Members</h2>
+<h1 id="totalMembers">0</h1>
+</div>
+
+</div>
+
+
+<div class="section">
+
+<h2>Add Book</h2>
+
+<input type="text" id="title" placeholder="Book Title">
+
+<input type="text" id="author" placeholder="Author">
+
+<input type="text" id="category" placeholder="Category">
+
+<button onclick="addBook()">Add Book</button>
+
+</div>
+
+
+<div class="section">
+
+<h2>Search Book</h2>
+
+<input type="text" id="search" placeholder="Search by title" onkeyup="showBooks()">
+
+<table>
+
+<thead>
+<tr>
+<th>Title</th>
+<th>Author</th>
+<th>Category</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="bookTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<script>
+
+let books = JSON.parse(localStorage.getItem("books")) || [];
+
+function saveBooks(){
+    localStorage.setItem("books",JSON.stringify(books));
+}
+
+function updateCards(){
+
+document.getElementById("totalBooks").innerHTML=books.length;
+
+let available=books.filter(book=>book.status=="Available").length;
+
+let issued=books.filter(book=>book.status=="Issued").length;
+
+document.getElementById("availableBooks").innerHTML=available;
+
+document.getElementById("issuedBooks").innerHTML=issued;
+
+document.getElementById("totalMembers").innerHTML=0;
+
+}
+
+function addBook(){
+
+let title=document.getElementById("title").value;
+
+let author=document.getElementById("author").value;
+
+let category=document.getElementById("category").value;
+
+if(title=="" || author=="" || category==""){
+    alert("Fill all fields");
+    return;
+}
+
+books.push({
+    title:title,
+    author:author,
+    category:category,
+    status:"Available"
+});
+
+saveBooks();
+
+showBooks();
+
+updateCards();
+
+document.getElementById("title").value="";
+document.getElementById("author").value="";
+document.getElementById("category").value="";
+
+}
+
+
+function showBooks(){
+
+let search=document.getElementById("search").value.toLowerCase();
+
+let data="";
+
+books.forEach((book,index)=>{
+
+if(book.title.toLowerCase().includes(search)){
+
+data+=`
+<tr>
+
+<td>${book.title}</td>
+
+<td>${book.author}</td>
+
+<td>${book.category}</td>
+
+<td class="${book.status=="Available" ? "available":"issued"}">
+${book.status}
+</td>
+
+<td>
+
+<button onclick="issueBook(${index})">
+Issue
+</button>
+
+<button onclick="returnBook(${index})">
+Return
+</button>
+
+<button onclick="deleteBook(${index})">
+Delete
+</button>
+
+</td>
+
+</tr>
+`;
+
+}
+
+});
+
+document.getElementById("bookTable").innerHTML=data;
+
+}
+
+
+function issueBook(index){
+
+books[index].status="Issued";
+
+saveBooks();
+
+showBooks();
+
+updateCards();
+
+}
+
+function returnBook(index){
+
+books[index].status="Available";
+
+saveBooks();
+
+showBooks();
+
+updateCards();
+
+}
+
+function deleteBook(index){
+
+books.splice(index,1);
+
+saveBooks();
+
+showBooks();
+
+updateCards();
+
+}
+
+showBooks();
+
+updateCards();
+
+</script>
+
+</body>
+</html>
