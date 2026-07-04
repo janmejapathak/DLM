@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LibraryPro | Advanced Digital Library Management</title>
+    <title>LibraryPro | Host & User System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -20,27 +20,26 @@
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow-x: hidden;
         }
 
         body::before {
             content: '';
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(99, 102, 241, 0.3) 0%, transparent 50%);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(120,119,198,0.3) 0%, transparent 50%), 
+                        radial-gradient(circle at 80% 50%, rgba(99,102,241,0.3) 0%, transparent 50%);
             animation: bgPulse 8s ease-in-out infinite;
             z-index: -1;
         }
@@ -50,810 +49,1310 @@
             50% { opacity: 0.8; }
         }
 
-        .sidebar {
-            width: 280px;
-            height: 100vh;
-            background: rgba(30, 41, 59, 0.95);
-            backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(255,255,255,0.1);
-            position: fixed;
-            left: 0;
-            top: 0;
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-            box-shadow: 10px 0 40px rgba(0,0,0,0.3);
-            transition: var(--transition);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 50px;
-            padding: 10px;
-        }
-
-        .logo-icon {
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 15px;
+        #loginPage {
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
-            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+            min-height: 100vh;
+            padding: 20px;
         }
 
-        .logo-text h2 {
-            color: white;
-            font-size: 1.5rem;
-            font-weight: 700;
-            background: linear-gradient(to right, #fff, #c4b5fd);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .login-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 45px 35px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: slideUp 0.6s ease-out;
         }
 
-        .logo-text p {
-            color: var(--gray);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .nav-menu {
-            list-style: none;
-            flex: 1;
+        .login-logo { text-align: center; margin-bottom: 30px; }
+        .login-logo .logo-icon {
+            width: 75px; height: 75px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 22px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 2.3rem; color: white;
+            box-shadow: 0 15px 35px rgba(79,70,229,0.4);
+            margin-bottom: 12px;
         }
+        .login-logo h1 { font-size: 1.9rem; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+        .login-logo p { color: var(--gray); font-size: 0.85rem; }
 
-        .nav-item {
-            padding: 15px 20px;
-            margin: 8px 0;
-            border-radius: 15px;
-            cursor: pointer;
+        .role-selector { display: flex; gap: 12px; margin-bottom: 28px; }
+        .role-card {
+            flex: 1; padding: 18px 12px; border: 3px solid #e2e8f0;
+            border-radius: 18px; text-align: center; cursor: pointer;
+            transition: var(--transition); background: white;
+        }
+        .role-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .role-card.active { border-color: var(--primary); background: #eef2ff; box-shadow: 0 8px 20px rgba(79,70,229,0.15); }
+        .role-card i { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+        .role-card.host i { color: #f59e0b; }
+        .role-card.user i { color: var(--success); }
+        .role-card h3 { font-size: 0.9rem; color: var(--dark); margin-bottom: 3px; }
+        .role-card p { font-size: 0.65rem; color: var(--gray); }
+
+        /* FIXED INPUT WRAPPER */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--dark); font-size: 0.85rem; }
+        .input-wrapper { 
+            position: relative; 
             display: flex;
             align-items: center;
-            gap: 15px;
-            color: #cbd5e1;
-            font-weight: 500;
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
         }
-
-        .nav-item::before {
-            content: '';
+        .input-wrapper .input-icon {
             position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            opacity: 0;
-            transition: var(--transition);
-            border-radius: 15px;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1rem;
+            pointer-events: none;
+            z-index: 2;
         }
-
-        .nav-item:hover::before, .nav-item.active::before { opacity: 1; }
-        .nav-item:hover, .nav-item.active { color: white; transform: translateX(5px); }
-        .nav-item i { font-size: 1.3rem; width: 25px; position: relative; z-index: 1; }
-        .nav-item span { position: relative; z-index: 1; }
-
-        .badge-count {
-            margin-left: auto;
-            background: var(--danger);
-            color: white;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
+        .input-wrapper input {
+            width: 100%;
+            padding: 13px 42px 13px 44px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            background: #f8fafc;
+            outline: none;
             position: relative;
             z-index: 1;
         }
+        .input-wrapper input:focus { 
+            border-color: var(--primary); 
+            background: white; 
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1); 
+        }
+        .input-wrapper .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+            background: none;
+            border: none;
+            font-size: 1rem;
+            padding: 6px;
+            transition: var(--transition);
+            z-index: 2;
+        }
+        .input-wrapper .password-toggle:hover { color: var(--primary); }
 
-        .main { margin-left: 280px; flex: 1; padding: 30px; min-height: 100vh; }
+        .remember-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 0.8rem; }
+        .remember-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--dark); }
+        .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+
+        .btn-login {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none; border-radius: 14px; font-size: 0.95rem;
+            font-weight: 700; cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(79,70,229,0.4); }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        .error-message {
+            background: #fee2e2; color: #991b1b; padding: 10px 14px;
+            border-radius: 12px; margin-bottom: 18px; font-size: 0.8rem;
+            display: none; align-items: center; gap: 8px; animation: shake 0.5s ease;
+        }
+        .error-message.show { display: flex; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .demo-box {
+            text-align: center; margin-top: 22px; padding: 12px;
+            background: #f0f4ff; border-radius: 10px; font-size: 0.75rem; color: var(--dark); line-height: 1.5;
+        }
+        .demo-box strong { color: var(--primary); }
+
+        #dashboardPage { display: none; width: 100%; min-height: 100vh; }
+        #dashboardPage.active { display: flex; }
+
+        .sidebar {
+            width: 270px; height: 100vh;
+            background: rgba(30,41,59,0.95); backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            position: fixed; left: 0; top: 0; padding: 25px 18px;
+            display: flex; flex-direction: column; z-index: 100;
+            box-shadow: 10px 0 40px rgba(0,0,0,0.3); transition: var(--transition);
+        }
+        .sidebar .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 8px; }
+        .sidebar .logo-icon {
+            width: 44px; height: 44px; background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: white; box-shadow: 0 8px 20px rgba(79,70,229,0.4);
+        }
+        .sidebar .logo-text h2 {
+            color: white; font-size: 1.3rem; font-weight: 700;
+            background: linear-gradient(to right, #fff, #c4b5fd);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .sidebar .logo-text p { color: var(--gray); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; }
+
+        .user-info {
+            padding: 12px; background: rgba(255,255,255,0.08); border-radius: 10px;
+            margin-bottom: 25px; display: flex; align-items: center; gap: 10px;
+        }
+        .user-avatar {
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem; color: white;
+        }
+        .user-details { flex: 1; min-width: 0; }
+        .user-details .user-name { color: white; font-weight: 600; font-size: 0.85rem; }
+        .user-details .user-role { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-logout {
+            background: rgba(239,68,68,0.2); border: none; color: #fca5a5;
+            width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+            transition: var(--transition); display: flex; align-items: center; justify-content: center;
+        }
+        .btn-logout:hover { background: rgba(239,68,68,0.4); color: white; }
+
+        .nav-menu { list-style: none; flex: 1; }
+        .nav-item {
+            padding: 13px 16px; margin: 5px 0; border-radius: 12px;
+            cursor: pointer; display: flex; align-items: center; gap: 12px;
+            color: #cbd5e1; font-weight: 500; transition: var(--transition);
+            position: relative; overflow: hidden;
+        }
+        .nav-item::before {
+            content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0; transition: var(--transition); border-radius: 12px;
+        }
+        .nav-item:hover::before, .nav-item.active::before { opacity: 1; }
+        .nav-item:hover, .nav-item.active { color: white; transform: translateX(4px); }
+        .nav-item i { font-size: 1.1rem; width: 22px; position: relative; z-index: 1; }
+        .nav-item span { position: relative; z-index: 1; }
+        .badge-count {
+            margin-left: auto; background: var(--danger); color: white;
+            padding: 2px 8px; border-radius: 15px; font-size: 0.7rem;
+            position: relative; z-index: 1;
+        }
+
+        .main { margin-left: 270px; flex: 1; padding: 25px; min-height: 100vh; }
 
         .header {
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 25px 30px;
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--card-shadow);
-            border: 1px solid rgba(255,255,255,0.2);
-            flex-wrap: wrap;
-            gap: 15px;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            border-radius: 18px; padding: 20px 25px; margin-bottom: 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: var(--card-shadow); border: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap; gap: 12px;
         }
-
-        .header-left h1 { font-size: 2rem; color: var(--dark); font-weight: 700; }
-        .header-left p { color: var(--gray); margin-top: 5px; }
-        .header-right { display: flex; gap: 15px; align-items: center; }
-        .search-box { position: relative; }
-
-        .search-box input {
-            padding: 12px 20px 12px 45px;
-            border: 2px solid #e2e8f0;
-            border-radius: 50px;
-            width: 300px;
-            font-size: 0.95rem;
-            transition: var(--transition);
-            background: white;
-        }
-
-        .search-box input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
-        }
-
-        .search-box i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--gray); }
-
-        .notification-btn {
-            position: relative;
-            width: 50px;
-            height: 50px;
-            background: white;
-            border: 2px solid #e2e8f0;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .notification-btn:hover { border-color: var(--primary); transform: scale(1.05); }
-
-        .notification-dot {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            width: 10px;
-            height: 10px;
-            background: var(--danger);
-            border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
-            100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
-        }
-
-        .notification-dropdown {
-            display: none;
-            position: absolute;
-            top: 60px;
-            right: 0;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-            width: 350px;
-            max-height: 400px;
-            overflow-y: auto;
-            z-index: 200;
-        }
-
-        .notification-dropdown.show { display: block; }
-
-        .notification-item {
-            padding: 15px 20px;
-            border-bottom: 1px solid #f1f5f9;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .notification-item:hover { background: #f8fafc; }
-        .notification-item strong { color: var(--primary); }
+        .header-left h1 { font-size: 1.7rem; color: var(--dark); font-weight: 700; }
+        .header-left p { color: var(--gray); margin-top: 3px; font-size: 0.85rem; }
 
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-            margin-bottom: 30px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; margin-bottom: 25px;
         }
-
         .stat-card {
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: var(--card-shadow);
-            border: 1px solid rgba(255,255,255,0.2);
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            border-radius: 18px; padding: 22px; box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255,255,255,0.2); transition: var(--transition);
         }
-
-        .stat-card::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200px;
-            height: 200px;
-            background: radial-gradient(circle, rgba(79,70,229,0.1) 0%, transparent 70%);
-            border-radius: 50%;
-        }
-
-        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
-
+        .stat-card:hover { transform: translateY(-4px); }
         .stat-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-            margin-bottom: 20px;
-            position: relative;
-            z-index: 1;
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-bottom: 12px;
         }
-
-        .stat-icon.books { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
-        .stat-icon.available { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .stat-icon.books { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .stat-icon.members { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .stat-icon.total { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+        .stat-icon.avg { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .stat-icon.available { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
         .stat-icon.issued { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
-        .stat-icon.members { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
-
-        .stat-info h3 {
-            font-size: 0.9rem;
-            color: var(--gray);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .stat-info h2 { font-size: 2.5rem; font-weight: 700; color: var(--dark); position: relative; z-index: 1; }
-
-        .stat-trend {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-top: 10px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .trend-up { background: #d1fae5; color: #065f46; }
-        .trend-down { background: #fee2e2; color: #991b1b; }
+        .stat-info h3 { font-size: 0.78rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .stat-info h2 { font-size: 2rem; font-weight: 700; color: var(--dark); }
 
         .panel {
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: var(--card-shadow);
-            border: 1px solid rgba(255,255,255,0.2);
-            margin-bottom: 25px;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            border-radius: 18px; padding: 25px; box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255,255,255,0.2); margin-bottom: 22px;
         }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .panel-header h2 { font-size: 1.4rem; font-weight: 700; color: var(--dark); }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .panel-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--dark); }
 
         .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+            padding: 9px 18px; border: none; border-radius: 10px;
+            font-weight: 600; cursor: pointer; transition: var(--transition);
+            font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;
         }
-
         .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(79,70,229,0.4); }
-        .btn-success { background: var(--success); color: white; }
-        .btn-warning { background: var(--warning); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79,70,229,0.4); }
         .btn-danger { background: var(--danger); color: white; }
-        .btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 0.7rem; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,185,129,0.4); }
 
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark); font-size: 0.9rem; }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            transition: var(--transition);
-            background: white;
-        }
-
-        .form-group input:focus, .form-group select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
-        }
-
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-
-        .table-container {
-            overflow-x: auto;
-            border-radius: 15px;
-            border: 1px solid #e2e8f0;
-            max-height: 500px;
-            overflow-y: auto;
-        }
-
+        .table-container { overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; max-height: 450px; overflow-y: auto; }
         table { width: 100%; border-collapse: collapse; background: white; }
-
-        thead {
-            background: linear-gradient(135deg, var(--dark), #334155);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        thead th {
-            padding: 16px;
-            color: white;
-            font-weight: 600;
-            text-align: left;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        tbody td { padding: 16px; border-bottom: 1px solid #f1f5f9; }
-        tbody tr { transition: var(--transition); }
+        thead { background: linear-gradient(135deg, var(--dark), #334155); position: sticky; top: 0; z-index: 10; }
+        thead th { padding: 12px; color: white; font-weight: 600; text-align: left; font-size: 0.75rem; text-transform: uppercase; }
+        tbody td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
         tbody tr:hover { background: #f8fafc; }
 
-        .status-badge {
-            padding: 6px 16px;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: inline-block;
-        }
-
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; display: inline-block; }
         .status-available { background: #d1fae5; color: #065f46; }
         .status-issued { background: #fef3c7; color: #92400e; }
 
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--gray); }
+        .empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; opacity: 0.4; }
+        .empty-state h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--dark); }
+
+        .users-list { max-height: 500px; overflow-y: auto; }
+        .user-list-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border-bottom: 1px solid #f1f5f9; gap: 10px; transition: var(--transition);
+        }
+        .user-list-item:hover { background: #f8fafc; }
+        .user-list-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+        .user-list-avatar {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0;
+        }
+        .user-list-details { min-width: 0; }
+        .user-list-details strong { display: block; font-size: 0.85rem; }
+        .user-list-details small { color: var(--gray); font-size: 0.7rem; }
+
+        .host-badge, .user-badge {
+            padding: 4px 10px; border-radius: 15px; font-size: 0.6rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .host-badge { background: #fef3c7; color: #92400e; }
+        .user-badge { background: #d1fae5; color: #065f46; }
+
+        .stats-host-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px; margin-bottom: 25px;
+        }
+
         .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            backdrop-filter: blur(5px);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+            z-index: 10000; align-items: center; justify-content: center;
         }
-
         .modal.active { display: flex; }
-
         .modal-content {
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            width: 90%;
-            max-width: 600px;
-            max-height: 80vh;
-            overflow-y: auto;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            background: white; border-radius: 18px; padding: 30px;
+            width: 90%; max-width: 550px; max-height: 80vh; overflow-y: auto;
         }
-
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-
-        .close-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #f1f5f9;
-            border: none;
-            cursor: pointer;
-            font-size: 1.2rem;
-            transition: var(--transition);
-        }
-
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .close-btn { width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; border: none; cursor: pointer; font-size: 1rem; }
         .close-btn:hover { background: var(--danger); color: white; }
 
-        @media (max-width: 1024px) {
-            .sidebar { width: 80px; padding: 20px 10px; }
-            .sidebar .logo-text, .sidebar .nav-item span, .sidebar .badge-count { display: none; }
-            .sidebar .nav-item { justify-content: center; padding: 15px; }
-            .main { margin-left: 80px; }
-            .form-row { grid-template-columns: 1fr; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--dark); font-size: 0.8rem; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 12px; border: 2px solid #e2e8f0;
+            border-radius: 10px; font-size: 0.85rem; background: white;
         }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-        @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); width: 280px; }
-            .sidebar.mobile-open { transform: translateX(0); }
-            .sidebar .logo-text, .sidebar .nav-item span, .sidebar .badge-count { display: block; }
-            .main { margin-left: 0; }
-            .stats-grid { grid-template-columns: 1fr; }
-            .header { flex-direction: column; gap: 15px; }
-            .search-box input { width: 100%; }
+        /* Chart Styles */
+        .chart-container {
+            padding: 10px;
         }
+        .chart-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .chart-row .label {
+            min-width: 120px;
+            font-size: 0.85rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        .chart-row .bars {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .chart-row .bar-track {
+            height: 24px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .chart-row .bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 1.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            font-size: 0.65rem;
+            color: white;
+            font-weight: 600;
+            min-width: 30px;
+        }
+        .bar-blue { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+        .bar-green { background: linear-gradient(90deg, #10b981, #059669); }
 
-        .mobile-menu-btn {
-            display: none;
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 101;
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--dark);
+        }
+        .legend-item .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+        .dot-blue { background: #3b82f6; }
+        .dot-green { background: #10b981; }
+
+        /* Profile Card Styles */
+        .profile-card {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .profile-card .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 12px;
+        }
+        .profile-card h2 {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+        .profile-card .email {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .profile-stats .stat {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .profile-stats .stat .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .profile-stats .stat .label {
+            font-size: 0.7rem;
+            color: var(--gray);
+        }
+        .profile-stats .stat.blue .number { color: #3b82f6; }
+        .profile-stats .stat.green .number { color: #10b981; }
+        .profile-stats .stat.purple .number { color: #8b5cf6; }
+
+        .profile-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .profile-badge.host { background: #fef3c7; color: #92400e; }
+        .profile-badge.user { background: #d1fae5; color: #065f46; }
+
+        /* Search Bar Styles */
+        .search-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-wrapper .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-wrapper .search-input-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        .search-wrapper .search-input-wrap input {
+            width: 100%;
+            padding: 10px 16px 10px 38px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            outline: none;
+            transition: var(--transition);
+        }
+        .search-wrapper .search-input-wrap input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .search-wrapper .clear-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .search-wrapper .clear-btn:hover {
+            color: var(--danger);
+        }
+        .search-result-info {
+            font-size: 0.8rem;
+            color: var(--gray);
+            padding: 5px 0;
+        }
+        .search-wrapper .search-btn {
+            padding: 10px 18px;
             background: var(--primary);
             color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 15px;
             border: none;
-            font-size: 1.5rem;
+            border-radius: 12px;
             cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .search-wrapper .search-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
         }
 
+        @media (max-width: 1024px) {
+            .sidebar { width: 70px; padding: 20px 8px; }
+            .sidebar .logo-text, .sidebar .nav-item span, .sidebar .badge-count, .sidebar .user-details { display: none; }
+            .sidebar .nav-item { justify-content: center; padding: 12px; }
+            .main { margin-left: 70px; }
+        }
         @media (max-width: 768px) {
-            .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
+            .login-container { padding: 30px 18px; margin: 10px; }
+            .role-selector { flex-direction: column; }
+            .sidebar { transform: translateX(-100%); width: 260px; }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .sidebar .logo-text, .sidebar .nav-item span, .sidebar .badge-count, .sidebar .user-details { display: block; }
+            .main { margin-left: 0; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .header { flex-direction: column; }
+            .chart-row { flex-direction: column; align-items: stretch; }
+            .chart-row .label { min-width: auto; text-align: center; }
+            .profile-stats { grid-template-columns: 1fr 1fr; }
+            .search-wrapper { flex-direction: column; }
+            .search-wrapper .search-input-wrap { width: 100%; }
         }
     </style>
 </head>
 <body>
-    <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-icon"><i class="fas fa-book-open"></i></div>
+                <h1>LibraryPro</h1>
+                <p>Host & User Management System</p>
+            </div>
 
-    <aside class="sidebar" id="sidebar">
-        <div class="logo">
-            <div class="logo-icon"><i class="fas fa-book-open"></i></div>
-            <div class="logo-text"><h2>LibraryPro</h2><p>Management System</p></div>
-        </div>
-        <ul class="nav-menu">
-            <li class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)"><i class="fas fa-th-large"></i><span>Dashboard</span></li>
-            <li class="nav-item" data-tab="books" onclick="switchTab('books', this)"><i class="fas fa-book"></i><span>Books</span><span class="badge-count" id="bookCount">0</span></li>
-            <li class="nav-item" data-tab="members" onclick="switchTab('members', this)"><i class="fas fa-users"></i><span>Members</span><span class="badge-count" id="memberCount">0</span></li>
-            <li class="nav-item" data-tab="issue" onclick="switchTab('issue', this)"><i class="fas fa-exchange-alt"></i><span>Issue/Return</span></li>
-            <li class="nav-item" data-tab="history" onclick="switchTab('history', this)"><i class="fas fa-history"></i><span>History</span></li>
-            <li class="nav-item" data-tab="reports" onclick="switchTab('reports', this)"><i class="fas fa-chart-bar"></i><span>Reports</span></li>
-        </ul>
-    </aside>
+            <div id="errorMessage" class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Invalid credentials.</span>
+            </div>
 
-    <main class="main" id="mainContent">
-        <div id="dashboard-view">
-            <div class="header">
-                <div class="header-left"><h1>📚 Dashboard Overview</h1><p>Welcome back! Here's what's happening today.</p></div>
-                <div class="header-right">
-                    <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Search books or members..." id="globalSearch" onkeyup="globalSearch()"></div>
-                    <div style="position:relative;">
-                        <button class="notification-btn" onclick="toggleNotifications()"><i class="fas fa-bell"></i><span class="notification-dot" id="notifDot" style="display:none;"></span></button>
-                        <div class="notification-dropdown" id="notificationDropdown"><div style="padding:15px; text-align:center; color:var(--gray);">No notifications</div></div>
-                    </div>
+            <div class="role-selector">
+                <div class="role-card host active" onclick="selectRole('host')" id="hostRoleCard">
+                    <i class="fas fa-crown"></i>
+                    <h3>Host / Admin</h3>
+                    <p>Manage all users</p>
+                </div>
+                <div class="role-card user" onclick="selectRole('user')" id="userRoleCard">
+                    <i class="fas fa-user"></i>
+                    <h3>Library User</h3>
+                    <p>Borrow & read books</p>
                 </div>
             </div>
-            <div class="stats-grid">
-                <div class="stat-card"><div class="stat-icon books"><i class="fas fa-book"></i></div><div class="stat-info"><h3>Total Books</h3><h2 id="totalBooks">0</h2><span class="stat-trend trend-up">Extensive Collection</span></div></div>
-                <div class="stat-card"><div class="stat-icon available"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3>Available</h3><h2 id="availableBooks">0</h2><span class="stat-trend trend-up">Ready to borrow</span></div></div>
-                <div class="stat-card"><div class="stat-icon issued"><i class="fas fa-clock"></i></div><div class="stat-info"><h3>Issued Books</h3><h2 id="issuedBooks">0</h2><span class="stat-trend trend-down">Currently issued</span></div></div>
-                <div class="stat-card"><div class="stat-icon members"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><h3>Members</h3><h2 id="totalMembers">0</h2><span class="stat-trend trend-up">Active members</span></div></div>
-            </div>
-            <div class="panel"><div class="panel-header"><h2>📖 All Books</h2><button class="btn btn-primary btn-sm" onclick="switchTab('books', document.querySelector('[data-tab=\"books\"]'))"><i class="fas fa-cog"></i> Manage Books</button></div><div class="table-container"><table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Status</th></tr></thead><tbody id="allBooksTable"></tbody></table></div></div>
-            <div class="panel"><div class="panel-header"><h2>👥 All Members</h2><button class="btn btn-primary btn-sm" onclick="switchTab('members', document.querySelector('[data-tab=\"members\"]'))"><i class="fas fa-cog"></i> Manage Members</button></div><div class="table-container"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Books Borrowed</th><th>Join Date</th></tr></thead><tbody id="allMembersTable"></tbody></table></div></div>
-        </div>
 
-        <div id="books-view" style="display:none;">
-            <div class="header"><div class="header-left"><h1>📚 Book Management</h1><p>Add, edit, and manage your library books</p></div><button class="btn btn-primary" onclick="openModal('addBookModal')"><i class="fas fa-plus"></i> Add New Book</button></div>
-            <div class="panel"><div class="panel-header"><h2>All Books</h2><div style="display:flex; gap:10px; flex-wrap:wrap;"><input type="text" placeholder="Search books..." id="bookSearch" onkeyup="filterBooks()" style="padding:10px 15px; border-radius:10px; border:2px solid #e2e8f0;"><select id="statusFilter" onchange="filterBooks()" style="padding:10px 15px; border-radius:10px; border:2px solid #e2e8f0;"><option value="all">All Status</option><option value="Available">Available</option><option value="Issued">Issued</option></select><select id="categoryFilter" onchange="filterBooks()" style="padding:10px 15px; border-radius:10px; border:2px solid #e2e8f0;"><option value="all">All Categories</option></select></div></div><div class="table-container"><table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="booksTable"></tbody></table></div></div>
-        </div>
+            <!-- FIXED LOGIN FORM WITH ICONS -->
+            <form onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                </div>
 
-        <div id="members-view" style="display:none;">
-            <div class="header"><div class="header-left"><h1>👥 Member Management</h1><p>Manage library members and their borrowing history</p></div><button class="btn btn-primary" onclick="openModal('addMemberModal')"><i class="fas fa-plus"></i> Add Member</button></div>
-            <div class="panel"><div class="panel-header"><h2>All Members</h2><input type="text" placeholder="Search members..." id="memberSearch" onkeyup="filterMembers()" style="padding:10px 15px; border-radius:10px; border:2px solid #e2e8f0; width:250px;"></div><div class="table-container"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Books Borrowed</th><th>Join Date</th><th>Actions</th></tr></thead><tbody id="membersTable"></tbody></table></div></div>
-        </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()" tabindex="-1">
+                            <i class="fas fa-eye" id="passwordIcon"></i>
+                        </button>
+                    </div>
+                </div>
 
-        <div id="issue-view" style="display:none;">
-            <div class="header"><div class="header-left"><h1>📤 Issue & Return Books</h1><p>Process book borrowing and returns</p></div></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:25px;">
-                <div class="panel"><div class="panel-header"><h2>Issue Book</h2></div><div class="form-group"><label>Select Book</label><select id="issueBookSelect"><option value="">Choose available book...</option></select></div><div class="form-group"><label>Select Member</label><select id="issueMemberSelect"><option value="">Choose member...</option></select></div><div class="form-group"><label>Due Date</label><input type="date" id="dueDate" min="" /></div><button class="btn btn-primary" onclick="issueBook()"><i class="fas fa-arrow-right"></i> Issue Book</button></div>
-                <div class="panel"><div class="panel-header"><h2>Return Book</h2></div><div class="form-group"><label>Select Issued Book</label><select id="returnBookSelect"><option value="">Choose issued book...</option></select></div><button class="btn btn-warning" onclick="returnBook()"><i class="fas fa-undo"></i> Return Book</button></div>
-            </div>
-        </div>
+                <div class="remember-row">
+                    <label><input type="checkbox" id="rememberMe"> Remember me</label>
+                </div>
 
-        <div id="history-view" style="display:none;">
-            <div class="header"><div class="header-left"><h1>📜 Transaction History</h1><p>Complete log of all book transactions</p></div><button class="btn btn-danger btn-sm" onclick="clearHistory()"><i class="fas fa-trash"></i> Clear History</button></div>
-            <div class="panel"><div class="table-container"><table><thead><tr><th>Date</th><th>Type</th><th>Book</th><th>Member</th><th>Due Date</th><th>Status</th></tr></thead><tbody id="historyTable"><tr><td colspan="6" style="text-align:center;">No transactions yet</td></tr></tbody></table></div></div>
-        </div>
+                <button type="submit" class="btn-login" id="loginButton">
+                    <i class="fas fa-sign-in-alt"></i> Sign In as <span id="loginRoleText">Host</span>
+                </button>
+            </form>
 
-        <div id="reports-view" style="display:none;">
-            <div class="header"><div class="header-left"><h1>📊 Reports & Analytics</h1><p>Library statistics and insights</p></div></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:25px;">
-                <div class="panel"><div class="panel-header"><h2>Book Distribution by Category</h2></div><div id="categoryChart" style="max-height:300px; overflow-y:auto;"></div></div>
-                <div class="panel"><div class="panel-header"><h2>Top Borrowers</h2></div><div id="topBorrowers" style="max-height:300px; overflow-y:auto;"></div></div>
+            <div class="demo-box" id="demoCredentials">
+                <strong>👑 Host:</strong> admin@library.com / admin123<br>
+                <strong>👤 Users:</strong> rahul@lib.com / pass123 | priya@lib.com / pass123
             </div>
         </div>
-    </main>
+    </div>
+
+    <div id="dashboardPage">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-book-open"></i></div>
+                <div class="logo-text"><h2>LibraryPro</h2><p>Management</p></div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar" style="background:linear-gradient(135deg, #4f46e5, #4338ca);">A</div>
+                <div class="user-details">
+                    <div class="user-name" id="sidebarUserName">Admin</div>
+                    <div class="user-role" id="sidebarUserRole" style="color:#fbbf24;">HOST</div>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+            <ul class="nav-menu" id="navMenu"></ul>
+            <div style="padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 10px;">
+                <button class="btn btn-primary btn-sm" onclick="goBackUser()" style="width:100%;background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </aside>
+        <main class="main" id="mainContent"></main>
+    </div>
 
     <div class="modal" id="addBookModal">
         <div class="modal-content">
             <div class="modal-header"><h2>Add New Book</h2><button class="close-btn" onclick="closeModal('addBookModal')">✕</button></div>
-            <div class="form-row"><div class="form-group"><label>Book Title *</label><input type="text" id="bookTitle" placeholder="Enter book title"></div><div class="form-group"><label>Author *</label><input type="text" id="bookAuthor" placeholder="Enter author name"></div></div>
-            <div class="form-row"><div class="form-group"><label>Category</label><select id="bookCategory"><option value="">Select category</option><option>Fiction</option><option>Non-Fiction</option><option>Science</option><option>Technology</option><option>History</option><option>Philosophy</option><option>Programming</option><option>Self Help</option><option>Finance</option><option>Biography</option><option>Fantasy</option><option>Other</option></select></div><div class="form-group"><label>ISBN</label><input type="text" id="bookISBN" placeholder="Enter ISBN"></div></div>
-            <button class="btn btn-primary" onclick="addBook()" style="width:100%;"><i class="fas fa-save"></i> Save Book</button>
+            <div class="form-row"><div class="form-group"><label>Book Title *</label><input type="text" id="bookTitle"></div><div class="form-group"><label>Author *</label><input type="text" id="bookAuthor"></div></div>
+            <div class="form-row"><div class="form-group"><label>Category</label><select id="bookCategory"><option value="">Select</option><option>Fiction</option><option>Non-Fiction</option><option>Science</option><option>Technology</option><option>History</option><option>Programming</option><option>Self Help</option><option>Finance</option><option>Other</option></select></div><div class="form-group"><label>ISBN</label><input type="text" id="bookISBN"></div></div>
+            <button class="btn btn-primary" onclick="addBook()" style="width:100%;">Save Book</button>
         </div>
     </div>
 
     <div class="modal" id="addMemberModal">
         <div class="modal-content">
             <div class="modal-header"><h2>Add New Member</h2><button class="close-btn" onclick="closeModal('addMemberModal')">✕</button></div>
-            <div class="form-row"><div class="form-group"><label>Full Name *</label><input type="text" id="memberName" placeholder="Enter full name"></div><div class="form-group"><label>Email *</label><input type="email" id="memberEmail" placeholder="Enter email"></div></div>
-            <div class="form-row"><div class="form-group"><label>Phone</label><input type="tel" id="memberPhone" placeholder="Enter phone number"></div><div class="form-group"><label>Address</label><input type="text" id="memberAddress" placeholder="Enter address"></div></div>
-            <button class="btn btn-primary" onclick="addMember()" style="width:100%;"><i class="fas fa-user-plus"></i> Register Member</button>
+            <div class="form-row"><div class="form-group"><label>Full Name *</label><input type="text" id="memberName"></div><div class="form-group"><label>Email *</label><input type="email" id="memberEmail"></div></div>
+            <div class="form-row"><div class="form-group"><label>Phone</label><input type="tel" id="memberPhone"></div><div class="form-group"><label>Address</label><input type="text" id="memberAddress"></div></div>
+            <button class="btn btn-primary" onclick="addMember()" style="width:100%;">Register Member</button>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div class="modal" id="userProfileModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>👤 User Profile</h2><button class="close-btn" onclick="closeModal('userProfileModal')">✕</button></div>
+            <div id="profileContent"></div>
         </div>
     </div>
 
     <script>
+        // ===== USERS WITH BOOKS & MEMBERS COUNT =====
+        const DEFAULT_USERS = [
+            { name: 'Admin Host', email: 'admin@library.com', password: 'admin123', role: 'host', joinDate: '01-01-2025', books: 0, members: 0 },
+            { name: 'Rahul Sharma', email: 'rahul@lib.com', password: 'pass123', role: 'user', joinDate: '15-02-2025', books: 145, members: 70 },
+            { name: 'Priya Patel', email: 'priya@lib.com', password: 'pass123', role: 'user', joinDate: '20-03-2025', books: 89, members: 45 },
+            { name: 'Amit Kumar', email: 'amit@lib.com', password: 'pass123', role: 'user', joinDate: '05-04-2025', books: 167, members: 82 },
+            { name: 'Sneha Gupta', email: 'sneha@lib.com', password: 'pass123', role: 'user', joinDate: '12-05-2025', books: 52, members: 28 },
+            { name: 'Vikram Singh', email: 'vikram@lib.com', password: 'pass123', role: 'user', joinDate: '18-06-2025', books: 134, members: 63 },
+            { name: 'Neha Verma', email: 'neha@lib.com', password: 'pass123', role: 'user', joinDate: '22-07-2025', books: 178, members: 91 },
+            { name: 'Rajesh Joshi', email: 'rajesh@lib.com', password: 'pass123', role: 'user', joinDate: '30-08-2025', books: 76, members: 39 }
+        ];
+
+        let registeredUsers = JSON.parse(localStorage.getItem('libraryUsers')) || [...DEFAULT_USERS];
         let books = JSON.parse(localStorage.getItem('libraryBooks')) || [];
         let members = JSON.parse(localStorage.getItem('libraryMembers')) || [];
         let transactions = JSON.parse(localStorage.getItem('libraryTransactions')) || [];
+        let selectedRole = 'host';
+        let currentUser = null;
+        let userHistory = [];
+        let userSearchQuery = '';
+        let searchTimeout = null;
 
+        // Initialize books
         if (books.length === 0) {
-            books = [
-                {id:1,title:"The Alchemist",author:"Paulo Coelho",category:"Fiction",isbn:"",status:"Available"},
-                {id:2,title:"Atomic Habits",author:"James Clear",category:"Self Help",isbn:"",status:"Available"},
-                {id:3,title:"Rich Dad Poor Dad",author:"Robert Kiyosaki",category:"Finance",isbn:"",status:"Available"},
-                {id:4,title:"Clean Code",author:"Robert C. Martin",category:"Programming",isbn:"",status:"Available"},
-                {id:5,title:"Introduction to Algorithms",author:"Thomas H. Cormen",category:"Computer Science",isbn:"",status:"Available"},
-                {id:6,title:"A Brief History of Time",author:"Stephen Hawking",category:"Science",isbn:"",status:"Available"},
-                {id:7,title:"Wings of Fire",author:"A. P. J. Abdul Kalam",category:"Biography",isbn:"",status:"Available"},
-                {id:8,title:"The Psychology of Money",author:"Morgan Housel",category:"Finance",isbn:"",status:"Available"},
-                {id:9,title:"Harry Potter and the Philosopher's Stone",author:"J. K. Rowling",category:"Fantasy",isbn:"",status:"Available"},
-                {id:10,title:"Deep Work",author:"Cal Newport",category:"Productivity",isbn:"",status:"Available"},
-                {id:11,title:"Think and Grow Rich",author:"Napoleon Hill",category:"Self Help",isbn:"",status:"Available"},
-                {id:12,title:"Zero to One",author:"Peter Thiel",category:"Business",isbn:"",status:"Available"},
-                {id:13,title:"The Lean Startup",author:"Eric Ries",category:"Entrepreneurship",isbn:"",status:"Available"},
-                {id:14,title:"The Pragmatic Programmer",author:"Andrew Hunt",category:"Programming",isbn:"",status:"Available"},
-                {id:15,title:"Artificial Intelligence: A Modern Approach",author:"Stuart Russell",category:"Artificial Intelligence",isbn:"",status:"Available"},
-                {id:16,title:"1984",author:"George Orwell",category:"Dystopian Fiction",isbn:"",status:"Available"},
-                {id:17,title:"To Kill a Mockingbird",author:"Harper Lee",category:"Classic",isbn:"",status:"Available"},
-                {id:18,title:"Sapiens",author:"Yuval Noah Harari",category:"History",isbn:"",status:"Available"},
-                {id:19,title:"The Hobbit",author:"J. R. R. Tolkien",category:"Fantasy",isbn:"",status:"Available"},
-                {id:20,title:"The Silent Patient",author:"Alex Michaelides",category:"Thriller",isbn:"",status:"Available"},
-                {id:21,title:"Ikigai",author:"Hector Garcia",category:"Lifestyle",isbn:"",status:"Available"},
-                {id:22,title:"The Power of Habit",author:"Charles Duhigg",category:"Self Help",isbn:"",status:"Available"},
-                {id:23,title:"The 7 Habits of Highly Effective People",author:"Stephen Covey",category:"Leadership",isbn:"",status:"Available"},
-                {id:24,title:"Steve Jobs",author:"Walter Isaacson",category:"Biography",isbn:"",status:"Available"},
-                {id:25,title:"Elon Musk",author:"Walter Isaacson",category:"Biography",isbn:"",status:"Available"},
-                {id:26,title:"Can't Hurt Me",author:"David Goggins",category:"Motivation",isbn:"",status:"Available"},
-                {id:27,title:"The Monk Who Sold His Ferrari",author:"Robin Sharma",category:"Self Help",isbn:"",status:"Available"},
-                {id:28,title:"Think Like a Monk",author:"Jay Shetty",category:"Spirituality",isbn:"",status:"Available"},
-                {id:29,title:"The Intelligent Investor",author:"Benjamin Graham",category:"Finance",isbn:"",status:"Available"},
-                {id:30,title:"The Richest Man in Babylon",author:"George Clason",category:"Finance",isbn:"",status:"Available"},
-                {id:31,title:"Python Crash Course",author:"Eric Matthes",category:"Programming",isbn:"",status:"Available"},
-                {id:32,title:"Head First Java",author:"Kathy Sierra",category:"Programming",isbn:"",status:"Available"},
-                {id:33,title:"Eloquent JavaScript",author:"Marijn Haverbeke",category:"Programming",isbn:"",status:"Available"},
-                {id:34,title:"You Don't Know JS",author:"Kyle Simpson",category:"Programming",isbn:"",status:"Available"},
-                {id:35,title:"Operating System Concepts",author:"Abraham Silberschatz",category:"Computer Science",isbn:"",status:"Available"},
-                {id:36,title:"Computer Networks",author:"Andrew Tanenbaum",category:"Networking",isbn:"",status:"Available"},
-                {id:37,title:"Database System Concepts",author:"Henry Korth",category:"Database",isbn:"",status:"Available"},
-                {id:38,title:"Cryptography and Network Security",author:"William Stallings",category:"Cybersecurity",isbn:"",status:"Available"},
-                {id:39,title:"Hands-On Machine Learning",author:"Aurelien Geron",category:"Machine Learning",isbn:"",status:"Available"},
-                {id:40,title:"Deep Learning",author:"Ian Goodfellow",category:"Deep Learning",isbn:"",status:"Available"},
-                {id:41,title:"The Da Vinci Code",author:"Dan Brown",category:"Mystery",isbn:"",status:"Available"},
-                {id:42,title:"Inferno",author:"Dan Brown",category:"Thriller",isbn:"",status:"Available"},
-                {id:43,title:"Angels and Demons",author:"Dan Brown",category:"Thriller",isbn:"",status:"Available"},
-                {id:44,title:"Sherlock Holmes",author:"Arthur Conan Doyle",category:"Detective",isbn:"",status:"Available"},
-                {id:45,title:"The Girl with the Dragon Tattoo",author:"Stieg Larsson",category:"Crime",isbn:"",status:"Available"},
-                {id:46,title:"The Great Gatsby",author:"F. Scott Fitzgerald",category:"Classic",isbn:"",status:"Available"},
-                {id:47,title:"Pride and Prejudice",author:"Jane Austen",category:"Romance",isbn:"",status:"Available"},
-                {id:48,title:"Jane Eyre",author:"Charlotte Bronte",category:"Classic",isbn:"",status:"Available"},
-                {id:49,title:"The Catcher in the Rye",author:"J.D. Salinger",category:"Classic",isbn:"",status:"Available"},
-                {id:50,title:"Animal Farm",author:"George Orwell",category:"Political Fiction",isbn:"",status:"Available"},
-                {id:51,title:"Brave New World",author:"Aldous Huxley",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:52,title:"Dune",author:"Frank Herbert",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:53,title:"Foundation",author:"Isaac Asimov",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:54,title:"The Martian",author:"Andy Weir",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:55,title:"Project Hail Mary",author:"Andy Weir",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:56,title:"Meditations",author:"Marcus Aurelius",category:"Philosophy",isbn:"",status:"Available"},
-                {id:57,title:"Beyond Good and Evil",author:"Friedrich Nietzsche",category:"Philosophy",isbn:"",status:"Available"},
-                {id:58,title:"Republic",author:"Plato",category:"Philosophy",isbn:"",status:"Available"},
-                {id:59,title:"The Art of War",author:"Sun Tzu",category:"Strategy",isbn:"",status:"Available"},
-                {id:60,title:"Man's Search for Meaning",author:"Viktor Frankl",category:"Psychology",isbn:"",status:"Available"},
-                {id:61,title:"Thinking, Fast and Slow",author:"Daniel Kahneman",category:"Psychology",isbn:"",status:"Available"},
-                {id:62,title:"Influence",author:"Robert Cialdini",category:"Psychology",isbn:"",status:"Available"},
-                {id:63,title:"Start With Why",author:"Simon Sinek",category:"Leadership",isbn:"",status:"Available"},
-                {id:64,title:"Leaders Eat Last",author:"Simon Sinek",category:"Leadership",isbn:"",status:"Available"},
-                {id:65,title:"Good to Great",author:"Jim Collins",category:"Business",isbn:"",status:"Available"},
-                {id:66,title:"Blue Ocean Strategy",author:"W. Chan Kim",category:"Business",isbn:"",status:"Available"},
-                {id:67,title:"Rework",author:"Jason Fried",category:"Business",isbn:"",status:"Available"},
-                {id:68,title:"Hooked",author:"Nir Eyal",category:"Marketing",isbn:"",status:"Available"},
-                {id:69,title:"Contagious",author:"Jonah Berger",category:"Marketing",isbn:"",status:"Available"},
-                {id:70,title:"Made to Stick",author:"Chip Heath",category:"Marketing",isbn:"",status:"Available"},
-                {id:71,title:"The Odyssey",author:"Homer",category:"Epic",isbn:"",status:"Available"},
-                {id:72,title:"The Iliad",author:"Homer",category:"Epic",isbn:"",status:"Available"},
-                {id:73,title:"Ramayana",author:"Valmiki",category:"Mythology",isbn:"",status:"Available"},
-                {id:74,title:"Mahabharata",author:"Vyasa",category:"Mythology",isbn:"",status:"Available"},
-                {id:75,title:"Bhagavad Gita",author:"Vyasa",category:"Spirituality",isbn:"",status:"Available"},
-                {id:76,title:"The Power of Now",author:"Eckhart Tolle",category:"Spirituality",isbn:"",status:"Available"},
-                {id:77,title:"Cosmos",author:"Carl Sagan",category:"Science",isbn:"",status:"Available"},
-                {id:78,title:"Astrophysics for People in a Hurry",author:"Neil deGrasse Tyson",category:"Science",isbn:"",status:"Available"},
-                {id:79,title:"The Selfish Gene",author:"Richard Dawkins",category:"Biology",isbn:"",status:"Available"},
-                {id:80,title:"Origin of Species",author:"Charles Darwin",category:"Biology",isbn:"",status:"Available"},
-                {id:81,title:"The Diary of a Young Girl",author:"Anne Frank",category:"Biography",isbn:"",status:"Available"},
-                {id:82,title:"Long Walk to Freedom",author:"Nelson Mandela",category:"Biography",isbn:"",status:"Available"},
-                {id:83,title:"Becoming",author:"Michelle Obama",category:"Biography",isbn:"",status:"Available"},
-                {id:84,title:"Shoe Dog",author:"Phil Knight",category:"Business",isbn:"",status:"Available"},
-                {id:85,title:"The Code Breaker",author:"Walter Isaacson",category:"Science",isbn:"",status:"Available"},
-                {id:86,title:"Digital Fortress",author:"Dan Brown",category:"Thriller",isbn:"",status:"Available"},
-                {id:87,title:"Origin",author:"Dan Brown",category:"Mystery",isbn:"",status:"Available"},
-                {id:88,title:"Dracula",author:"Bram Stoker",category:"Horror",isbn:"",status:"Available"},
-                {id:89,title:"Frankenstein",author:"Mary Shelley",category:"Horror",isbn:"",status:"Available"},
-                {id:90,title:"The Shining",author:"Stephen King",category:"Horror",isbn:"",status:"Available"},
-                {id:91,title:"It",author:"Stephen King",category:"Horror",isbn:"",status:"Available"},
-                {id:92,title:"Misery",author:"Stephen King",category:"Thriller",isbn:"",status:"Available"},
-                {id:93,title:"The Road",author:"Cormac McCarthy",category:"Post-Apocalyptic",isbn:"",status:"Available"},
-                {id:94,title:"Fahrenheit 451",author:"Ray Bradbury",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:95,title:"The Name of the Wind",author:"Patrick Rothfuss",category:"Fantasy",isbn:"",status:"Available"},
-                {id:96,title:"Eragon",author:"Christopher Paolini",category:"Fantasy",isbn:"",status:"Available"},
-                {id:97,title:"Percy Jackson",author:"Rick Riordan",category:"Fantasy",isbn:"",status:"Available"},
-                {id:98,title:"Ready Player One",author:"Ernest Cline",category:"Science Fiction",isbn:"",status:"Available"},
-                {id:99,title:"The Subtle Art of Not Giving a F*ck",author:"Mark Manson",category:"Self Help",isbn:"",status:"Available"},
-                {id:100,title:"Atomic Attraction",author:"Christopher Canwell",category:"Relationships",isbn:"",status:"Available"}
-            ];
+            const bookTitles = ['The Great Gatsby', '1984', 'To Kill a Mockingbird', 'Pride and Prejudice', 'The Catcher in the Rye', 'The Hobbit', 'Fahrenheit 451', 'Brave New World', 'The Alchemist', 'The Da Vinci Code'];
+            const authors = ['F. Scott Fitzgerald', 'George Orwell', 'Harper Lee', 'Jane Austen', 'J.D. Salinger', 'J.R.R. Tolkien', 'Ray Bradbury', 'Aldous Huxley', 'Paulo Coelho', 'Dan Brown'];
+            const categories = ['Fiction', 'Non-Fiction', 'Science', 'Fiction', 'Fiction', 'Fiction', 'Science', 'Fiction', 'Self Help', 'Fiction'];
+            for (let i = 0; i < 15; i++) {
+                books.push({
+                    id: i + 1,
+                    title: bookTitles[i % bookTitles.length] + (i > 9 ? ' ' + (i+1) : ''),
+                    author: authors[i % authors.length],
+                    category: categories[i % categories.length],
+                    isbn: 'ISBN-' + (1000 + i),
+                    status: i % 4 === 0 ? 'Issued' : 'Available'
+                });
+            }
         }
 
+        // Initialize members
         if (members.length === 0) {
-            members = [
-                {id:1,name:"Aarav Sharma",email:"aarav.sharma@gmail.com",phone:"9876543210",address:"",joinDate:"12-01-2025"},
-                {id:2,name:"Vivaan Verma",email:"vivaan.verma@gmail.com",phone:"9876543211",address:"",joinDate:"18-01-2025"},
-                {id:3,name:"Aditya Singh",email:"aditya.singh@gmail.com",phone:"9876543212",address:"",joinDate:"22-01-2025"},
-                {id:4,name:"Arjun Patel",email:"arjun.patel@gmail.com",phone:"9876543213",address:"",joinDate:"05-02-2025"},
-                {id:5,name:"Sai Kumar",email:"sai.kumar@gmail.com",phone:"9876543214",address:"",joinDate:"09-02-2025"},
-                {id:6,name:"Rohan Gupta",email:"rohan.gupta@gmail.com",phone:"9876543215",address:"",joinDate:"15-02-2025"},
-                {id:7,name:"Karan Mehta",email:"karan.mehta@gmail.com",phone:"9876543216",address:"",joinDate:"18-02-2025"},
-                {id:8,name:"Rahul Yadav",email:"rahul.yadav@gmail.com",phone:"9876543217",address:"",joinDate:"25-02-2025"},
-                {id:9,name:"Ankit Mishra",email:"ankit.mishra@gmail.com",phone:"9876543218",address:"",joinDate:"03-03-2025"},
-                {id:10,name:"Siddharth Jain",email:"siddharth.jain@gmail.com",phone:"9876543219",address:"",joinDate:"08-03-2025"},
-                {id:11,name:"Harsh Tiwari",email:"harsh.tiwari@gmail.com",phone:"9876543220",address:"",joinDate:"12-03-2025"},
-                {id:12,name:"Ayush Srivastava",email:"ayush.srivastava@gmail.com",phone:"9876543221",address:"",joinDate:"16-03-2025"},
-                {id:13,name:"Yash Dubey",email:"yash.dubey@gmail.com",phone:"9876543222",address:"",joinDate:"21-03-2025"},
-                {id:14,name:"Raj Malhotra",email:"raj.malhotra@gmail.com",phone:"9876543223",address:"",joinDate:"25-03-2025"},
-                {id:15,name:"Nikhil Chauhan",email:"nikhil.chauhan@gmail.com",phone:"9876543224",address:"",joinDate:"01-04-2025"},
-                {id:16,name:"Mohit Saxena",email:"mohit.saxena@gmail.com",phone:"9876543225",address:"",joinDate:"06-04-2025"},
-                {id:17,name:"Pranav Joshi",email:"pranav.joshi@gmail.com",phone:"9876543226",address:"",joinDate:"10-04-2025"},
-                {id:18,name:"Aman Pandey",email:"aman.pandey@gmail.com",phone:"9876543227",address:"",joinDate:"15-04-2025"},
-                {id:19,name:"Deepak Kumar",email:"deepak.kumar@gmail.com",phone:"9876543228",address:"",joinDate:"19-04-2025"},
-                {id:20,name:"Shubham Singh",email:"shubham.singh@gmail.com",phone:"9876543229",address:"",joinDate:"25-04-2025"},
-                {id:21,name:"Ritik Raj",email:"ritik.raj@gmail.com",phone:"9876543230",address:"",joinDate:"02-05-2025"},
-                {id:22,name:"Abhishek Sharma",email:"abhishek.sharma@gmail.com",phone:"9876543231",address:"",joinDate:"06-05-2025"},
-                {id:23,name:"Manish Kumar",email:"manish.kumar@gmail.com",phone:"9876543232",address:"",joinDate:"11-05-2025"},
-                {id:24,name:"Akash Gupta",email:"akash.gupta@gmail.com",phone:"9876543233",address:"",joinDate:"15-05-2025"},
-                {id:25,name:"Ravi Verma",email:"ravi.verma@gmail.com",phone:"9876543234",address:"",joinDate:"20-05-2025"},
-                {id:26,name:"Vikas Yadav",email:"vikas.yadav@gmail.com",phone:"9876543235",address:"",joinDate:"25-05-2025"},
-                {id:27,name:"Saurabh Mishra",email:"saurabh.mishra@gmail.com",phone:"9876543236",address:"",joinDate:"30-05-2025"},
-                {id:28,name:"Piyush Patel",email:"piyush.patel@gmail.com",phone:"9876543237",address:"",joinDate:"04-06-2025"},
-                {id:29,name:"Gaurav Singh",email:"gaurav.singh@gmail.com",phone:"9876543238",address:"",joinDate:"09-06-2025"},
-                {id:30,name:"Mayank Tiwari",email:"mayank.tiwari@gmail.com",phone:"9876543239",address:"",joinDate:"15-06-2025"},
-                {id:31,name:"Rakesh Sharma",email:"rakesh.sharma@gmail.com",phone:"9876543240",address:"",joinDate:"20-06-2025"},
-                {id:32,name:"Lokesh Gupta",email:"lokesh.gupta@gmail.com",phone:"9876543241",address:"",joinDate:"25-06-2025"},
-                {id:33,name:"Varun Jain",email:"varun.jain@gmail.com",phone:"9876543242",address:"",joinDate:"30-06-2025"},
-                {id:34,name:"Rohit Saxena",email:"rohit.saxena@gmail.com",phone:"9876543243",address:"",joinDate:"05-07-2025"},
-                {id:35,name:"Nitin Kumar",email:"nitin.kumar@gmail.com",phone:"9876543244",address:"",joinDate:"10-07-2025"},
-                {id:36,name:"Ashish Pandey",email:"ashish.pandey@gmail.com",phone:"9876543245",address:"",joinDate:"14-07-2025"},
-                {id:37,name:"Anurag Mishra",email:"anurag.mishra@gmail.com",phone:"9876543246",address:"",joinDate:"20-07-2025"},
-                {id:38,name:"Uday Pratap Singh",email:"uday.singh@gmail.com",phone:"9876543247",address:"",joinDate:"25-07-2025"},
-                {id:39,name:"Vivek Sharma",email:"vivek.sharma@gmail.com",phone:"9876543248",address:"",joinDate:"30-07-2025"},
-                {id:40,name:"Hemant Verma",email:"hemant.verma@gmail.com",phone:"9876543249",address:"",joinDate:"05-08-2025"},
-                {id:41,name:"Mukesh Kumar",email:"mukesh.kumar@gmail.com",phone:"9876543250",address:"",joinDate:"10-08-2025"},
-                {id:42,name:"Pankaj Gupta",email:"pankaj.gupta@gmail.com",phone:"9876543251",address:"",joinDate:"15-08-2025"},
-                {id:43,name:"Dinesh Yadav",email:"dinesh.yadav@gmail.com",phone:"9876543252",address:"",joinDate:"20-08-2025"},
-                {id:44,name:"Sunil Mishra",email:"sunil.mishra@gmail.com",phone:"9876543253",address:"",joinDate:"25-08-2025"},
-                {id:45,name:"Sachin Tiwari",email:"sachin.tiwari@gmail.com",phone:"9876543254",address:"",joinDate:"30-08-2025"},
-                {id:46,name:"Ajay Singh",email:"ajay.singh@gmail.com",phone:"9876543255",address:"",joinDate:"05-09-2025"},
-                {id:47,name:"Neeraj Kumar",email:"neeraj.kumar@gmail.com",phone:"9876543256",address:"",joinDate:"10-09-2025"},
-                {id:48,name:"Kapil Sharma",email:"kapil.sharma@gmail.com",phone:"9876543257",address:"",joinDate:"15-09-2025"},
-                {id:49,name:"Abhay Pandey",email:"abhay.pandey@gmail.com",phone:"9876543258",address:"",joinDate:"20-09-2025"},
-                {id:50,name:"Janmejay Pathak",email:"janmejay.pathak@gmail.com",phone:"9876543259",address:"",joinDate:"25-09-2025"}
-            ];
+            const memberNames = ['Rahul Sharma', 'Priya Patel', 'Amit Kumar', 'Sneha Gupta', 'Vikram Singh', 'Neha Verma', 'Rajesh Joshi'];
+            const memberEmails = ['rahul@lib.com', 'priya@lib.com', 'amit@lib.com', 'sneha@lib.com', 'vikram@lib.com', 'neha@lib.com', 'rajesh@lib.com'];
+            const phones = ['9876543210', '9876543211', '9876543212', '9876543213', '9876543214', '9876543215', '9876543216'];
+            const memberCounts = [70, 45, 82, 28, 63, 91, 39];
+            for (let i = 0; i < 7; i++) {
+                members.push({
+                    id: i + 1,
+                    name: memberNames[i % memberNames.length],
+                    email: memberEmails[i % memberEmails.length],
+                    phone: phones[i % phones.length],
+                    address: 'Address ' + (i + 1),
+                    joinDate: new Date(2025, i % 12, (i + 1) * 5).toLocaleDateString('en-GB'),
+                    booksBorrowed: memberCounts[i % memberCounts.length]
+                });
+            }
         }
 
-        function saveData() {
+        function saveAll() {
+            localStorage.setItem('libraryUsers', JSON.stringify(registeredUsers));
             localStorage.setItem('libraryBooks', JSON.stringify(books));
             localStorage.setItem('libraryMembers', JSON.stringify(members));
             localStorage.setItem('libraryTransactions', JSON.stringify(transactions));
         }
 
-        function toggleNotifications() {
-            document.getElementById('notificationDropdown').classList.toggle('show');
-            updateNotifications();
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('hostRoleCard').classList.toggle('active', role === 'host');
+            document.getElementById('userRoleCard').classList.toggle('active', role === 'user');
+            document.getElementById('loginRoleText').textContent = role === 'host' ? 'Host' : 'User';
         }
 
-        function updateNotifications() {
-            const dropdown = document.getElementById('notificationDropdown');
-            const dot = document.getElementById('notifDot');
-            const recent = transactions.slice(-5).reverse();
-            if (recent.length === 0) {
-                dropdown.innerHTML = '<div style="padding:15px;text-align:center;">No notifications</div>';
-                dot.style.display = 'none';
-            } else {
-                dropdown.innerHTML = recent.map(t => `<div class="notification-item"><strong>${t.type==='issue'?'📤 Issued':'📥 Returned'}</strong>: ${t.bookTitle}<br><small>${t.memberName} · ${new Date(t.date).toLocaleDateString()}</small></div>`).join('');
-                dot.style.display = 'block';
+        function togglePassword() {
+            const pw = document.getElementById('loginPassword');
+            const icon = document.getElementById('passwordIcon');
+            if (pw.type === 'password') { pw.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+            else { pw.type = 'password'; icon.className = 'fas fa-eye'; }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            const errorMsg = document.getElementById('errorMessage');
+            const loginBtn = document.getElementById('loginButton');
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+            setTimeout(() => {
+                const user = registeredUsers.find(u => u.email === email && u.password === password);
+                if (!user) {
+                    errorMsg.classList.add('show');
+                    document.getElementById('errorText').textContent = 'Invalid email or password.';
+                    document.getElementById('loginPassword').value = '';
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                    return;
+                }
+                if (selectedRole === 'host' && user.role !== 'host') {
+                    errorMsg.classList.add('show');
+                    document.getElementById('errorText').textContent = 'Not a Host account. Select User role.';
+                    document.getElementById('loginPassword').value = '';
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                    return;
+                }
+                if (selectedRole === 'user' && user.role === 'host') {
+                    errorMsg.classList.add('show');
+                    document.getElementById('errorText').textContent = 'Host cannot login as User. Select Host role.';
+                    document.getElementById('loginPassword').value = '';
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                    return;
+                }
+
+                errorMsg.classList.remove('show');
+                currentUser = user;
+                sessionStorage.setItem('libLoggedIn', 'true');
+                sessionStorage.setItem('libUser', JSON.stringify(user));
+                if (rememberMe) {
+                    localStorage.setItem('libRemembered', 'true');
+                    localStorage.setItem('libSavedEmail', email);
+                }
+                showDashboard();
+            }, 600);
+            return false;
+        }
+
+        function handleLogout() {
+            if (confirm('Logout?')) {
+                sessionStorage.removeItem('libLoggedIn');
+                sessionStorage.removeItem('libUser');
+                currentUser = null;
+                userHistory = [];
+                showLoginPage();
             }
         }
 
-        document.addEventListener('click', e => {
-            if (!e.target.closest('.notification-btn') && !e.target.closest('.notification-dropdown'))
-                document.getElementById('notificationDropdown').classList.remove('show');
-        });
+        function goBackUser() {
+            if (userHistory.length > 0) {
+                const prev = userHistory.pop();
+                currentUser = prev;
+                sessionStorage.setItem('libUser', JSON.stringify(currentUser));
+                showDashboard();
+                const overviewTab = document.querySelector('[data-tab="hostDashboard"]');
+                if (overviewTab) switchTab('hostDashboard', overviewTab);
+            } else {
+                alert('No previous user to go back to.');
+            }
+        }
 
-        function updateMemberBorrowCounts() {
-            members.forEach(m => {
-                m.booksBorrowed = transactions.filter(t => t.memberId === m.id && t.type === 'issue' && !t.returned).length;
+        // View User Profile - shows detailed profile in modal
+        function viewUserProfile(email) {
+            const user = registeredUsers.find(u => u.email === email);
+            if (!user) return alert('User not found');
+            
+            const content = document.getElementById('profileContent');
+            const avatarColor = user.role === 'host' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'linear-gradient(135deg, #10b981, #059669)';
+            const badgeClass = user.role === 'host' ? 'host' : 'user';
+            
+            content.innerHTML = `
+                <div class="profile-card">
+                    <div class="avatar" style="background:${avatarColor};">${user.name.charAt(0)}</div>
+                    <h2>${user.name}</h2>
+                    <p class="email">${user.email}</p>
+                    <span class="profile-badge ${badgeClass}">${user.role.toUpperCase()}</span>
+                    
+                    <div class="profile-stats">
+                        <div class="stat blue">
+                            <div class="number">${user.books || 0}</div>
+                            <div class="label">📚 Books</div>
+                        </div>
+                        <div class="stat green">
+                            <div class="number">${user.members || 0}</div>
+                            <div class="label">👥 Members</div>
+                        </div>
+                        <div class="stat purple">
+                            <div class="number">${(user.books || 0) + (user.members || 0)}</div>
+                            <div class="label">📊 Total</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding-top:15px;border-top:1px solid #e2e8f0;">
+                        <div style="background:#f1f5f9;padding:10px;border-radius:8px;text-align:center;">
+                            <div style="font-size:0.7rem;color:var(--gray);">📅 Joined</div>
+                            <div style="font-weight:600;font-size:0.9rem;">${user.joinDate}</div>
+                        </div>
+                        <div style="background:#f1f5f9;padding:10px;border-radius:8px;text-align:center;">
+                            <div style="font-size:0.7rem;color:var(--gray);">📈 Books/Member Ratio</div>
+                            <div style="font-weight:600;font-size:0.9rem;">${((user.books || 0) / (user.members || 1)).toFixed(1)}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top:18px;text-align:center;padding:12px;background:#f0f4ff;border-radius:10px;">
+                        <span style="font-size:0.8rem;color:var(--gray);">User Status: </span>
+                        <span style="font-weight:600;color:${user.books > 100 ? '#10b981' : user.books > 50 ? '#f59e0b' : '#ef4444'};">
+                            ${user.books > 100 ? '🌟 Active Reader' : user.books > 50 ? '📖 Regular Reader' : '📚 New Reader'}
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            openModal('userProfileModal');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            const dp = document.getElementById('dashboardPage');
+            dp.classList.add('active'); dp.style.display = 'flex';
+            document.body.style.alignItems = 'flex-start'; document.body.style.justifyContent = 'flex-start';
+
+            const avatar = document.getElementById('userAvatar');
+            const userName = document.getElementById('sidebarUserName');
+            const userRole = document.getElementById('sidebarUserRole');
+            userName.textContent = currentUser.name;
+            avatar.textContent = currentUser.name.charAt(0).toUpperCase();
+
+            if (currentUser.role === 'host') {
+                avatar.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                userRole.textContent = 'HOST / ADMIN';
+                userRole.style.color = '#fbbf24';
+                document.getElementById('navMenu').innerHTML = `
+                    <li class="nav-item active" data-tab="hostDashboard" onclick="switchTab('hostDashboard', this)"><i class="fas fa-chart-bar"></i><span>Overview</span></li>
+                    <li class="nav-item" data-tab="manageUsers" onclick="switchTab('manageUsers', this)"><i class="fas fa-users-cog"></i><span>Manage Users</span><span class="badge-count" id="userCount">${registeredUsers.length}</span></li>
+                `;
+            } else {
+                avatar.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                userRole.textContent = 'LIBRARY USER';
+                userRole.style.color = '#6ee7b7';
+                document.getElementById('navMenu').innerHTML = `
+                    <li class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)"><i class="fas fa-th-large"></i><span>Dashboard</span></li>
+                    <li class="nav-item" data-tab="books" onclick="switchTab('books', this)"><i class="fas fa-book"></i><span>Books</span><span class="badge-count" id="bookCount">${books.length}</span></li>
+                    <li class="nav-item" data-tab="members" onclick="switchTab('members', this)"><i class="fas fa-users"></i><span>Members</span><span class="badge-count" id="memberCount">${members.length}</span></li>
+                    <li class="nav-item" data-tab="issue" onclick="switchTab('issue', this)"><i class="fas fa-exchange-alt"></i><span>Issue/Return</span></li>
+                    <li class="nav-item" data-tab="history" onclick="switchTab('history', this)"><i class="fas fa-history"></i><span>History</span></li>
+                    <li class="nav-item" data-tab="reports" onclick="switchTab('reports', this)"><i class="fas fa-chart-bar"></i><span>Reports</span></li>
+                `;
+            }
+            updateMainContent();
+        }
+
+        function showLoginPage() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboardPage').classList.remove('active');
+            document.getElementById('dashboardPage').style.display = 'none';
+            document.body.style.alignItems = 'center'; document.body.style.justifyContent = 'center';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('loginButton').disabled = false;
+            document.getElementById('loginButton').innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+        }
+
+        // Filter users based on search query with debounce
+        function filterUsers() {
+            const searchInput = document.getElementById('userSearchInput');
+            if (searchInput) {
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                searchTimeout = setTimeout(() => {
+                    userSearchQuery = searchInput.value.toLowerCase().trim();
+                    renderManageUsers();
+                }, 500);
+            }
+        }
+
+        function searchOnEnter(event) {
+            if (event.key === 'Enter') {
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                const searchInput = document.getElementById('userSearchInput');
+                if (searchInput) {
+                    userSearchQuery = searchInput.value.toLowerCase().trim();
+                    renderManageUsers();
+                }
+            }
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('userSearchInput');
+            if (searchInput) {
+                searchInput.value = '';
+                userSearchQuery = '';
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                renderManageUsers();
+            }
+        }
+
+        function performSearch() {
+            const searchInput = document.getElementById('userSearchInput');
+            if (searchInput) {
+                if (searchTimeout) {
+                    clearTimeout(searchTimeout);
+                }
+                userSearchQuery = searchInput.value.toLowerCase().trim();
+                renderManageUsers();
+            }
+        }
+
+        function renderManageUsers() {
+            const view = document.getElementById('manageUsers-view');
+            if (!view) return;
+
+            const filteredUsers = registeredUsers.filter(u => {
+                if (!userSearchQuery) return true;
+                const searchLower = userSearchQuery.toLowerCase();
+                return u.name.toLowerCase().includes(searchLower) ||
+                       u.email.toLowerCase().includes(searchLower) ||
+                       u.role.toLowerCase().includes(searchLower) ||
+                       String(u.books).includes(searchLower) ||
+                       String(u.members).includes(searchLower);
+            });
+
+            const totalUsers = registeredUsers.length;
+            const filteredCount = filteredUsers.length;
+            const resultText = filteredCount === totalUsers ? 
+                `Total: ${totalUsers} users` : 
+                `Showing ${filteredCount} of ${totalUsers} users`;
+
+            view.innerHTML = `
+                <div class="header"><div class="header-left"><h1>👥 Manage Users</h1><p>All registered accounts</p></div></div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Registered Users</h2>
+                        <div class="search-wrapper">
+                            <div class="search-input-wrap">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="userSearchInput" placeholder="Search by name, email, role..." 
+                                    onkeyup="filterUsers()" onkeydown="searchOnEnter(event)" value="${userSearchQuery}">
+                            </div>
+                            ${userSearchQuery ? `<button class="clear-btn" onclick="clearSearch()"><i class="fas fa-times-circle"></i></button>` : ''}
+                            <button class="search-btn" onclick="performSearch()"><i class="fas fa-search"></i> Search</button>
+                        </div>
+                    </div>
+                    <div class="search-result-info">${resultText}</div>
+                    <div class="users-list">
+                        ${filteredUsers.map(u => `
+                            <div class="user-list-item">
+                                <div class="user-list-info">
+                                    <div class="user-list-avatar" style="background:${u.role==='host'?'linear-gradient(135deg, #f59e0b, #d97706)':'linear-gradient(135deg, #10b981, #059669)'}">${u.name.charAt(0)}</div>
+                                    <div class="user-list-details">
+                                        <strong>${u.name}</strong>
+                                        <small>${u.email} · 📚 ${u.books || 0} books · 👥 ${u.members || 0} members</small>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;">
+                                    <span class="${u.role==='host'?'host-badge':'user-badge'}">${u.role}</span>
+                                    ${u.role !== 'host' ? `
+                                        <button class="btn btn-sm btn-success" onclick="viewUserProfile('${u.email}')" title="View Profile">
+                                            <i class="fas fa-user-circle"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.email}')" title="Delete User">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    ` : '<span style="font-size:0.65rem;color:var(--gray);">Protected</span>'}
+                                </div>
+                            </div>
+                        `).join('')}
+                        ${filteredUsers.length === 0 ? `
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <h3>No users found</h3>
+                                <p style="font-size:0.85rem;color:var(--gray);">Try adjusting your search query</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateMainContent() {
+            if (currentUser.role === 'host') {
+                document.getElementById('mainContent').innerHTML = `
+                    <div id="hostDashboard-view">
+                        <div class="header"><div class="header-left"><h1>👑 Host Dashboard</h1><p>User Books vs Members Distribution</p></div></div>
+                        ${generateHostStats()}
+                        ${generateComparisonCharts()}
+                    </div>
+                    <div id="manageUsers-view" style="display:none;"></div>
+                `;
+                document.getElementById('hostDashboard-view').style.display = 'block';
+                document.getElementById('manageUsers-view').style.display = 'none';
+                
+                renderManageUsers();
+                document.getElementById('manageUsers-view').style.display = 'block';
+                document.getElementById('hostDashboard-view').style.display = 'none';
+                
+                const manageTab = document.querySelector('[data-tab="manageUsers"]');
+                if (manageTab) switchTab('manageUsers', manageTab);
+                else switchTab('manageUsers', null);
+                
+                setTimeout(() => animateCharts(), 500);
+            } else {
+                document.getElementById('mainContent').innerHTML = `
+                    <div id="dashboard-view">
+                        <div class="header"><div class="header-left"><h1>📚 Dashboard</h1><p>Welcome, ${currentUser.name}!</p></div>
+                        <button class="btn btn-success btn-sm" onclick="viewUserProfile('${currentUser.email}')"><i class="fas fa-user-circle"></i> My Profile</button></div>
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon books"><i class="fas fa-book"></i></div><div class="stat-info"><h3>Total Books</h3><h2 id="totalBooks">0</h2></div></div>
+                            <div class="stat-card"><div class="stat-icon available"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3>Available</h3><h2 id="availableBooks">0</h2></div></div>
+                            <div class="stat-card"><div class="stat-icon issued"><i class="fas fa-clock"></i></div><div class="stat-info"><h3>Issued</h3><h2 id="issuedBooks">0</h2></div></div>
+                            <div class="stat-card"><div class="stat-icon members"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><h3>Members</h3><h2 id="totalMembers">0</h2></div></div>
+                        </div>
+                        <div class="panel"><div class="panel-header"><h2>📖 All Books</h2><button class="btn btn-primary btn-sm" onclick="switchTab('books', document.querySelector('[data-tab=\\'books\\']'))">Manage</button></div><div class="table-container"><table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Status</th></tr></thead><tbody id="allBooksTable"></tbody></table></div></div>
+                        <div class="panel"><div class="panel-header"><h2>👥 All Members</h2><button class="btn btn-primary btn-sm" onclick="switchTab('members', document.querySelector('[data-tab=\\'members\\']'))">Manage</button></div><div class="table-container"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Borrowed</th><th>Join Date</th></tr></thead><tbody id="allMembersTable"></tbody></table></div></div>
+                    </div>
+                    <div id="books-view" style="display:none;"></div>
+                    <div id="members-view" style="display:none;"></div>
+                    <div id="issue-view" style="display:none;"></div>
+                    <div id="history-view" style="display:none;"></div>
+                    <div id="reports-view" style="display:none;"></div>
+                `;
+                updateDashboard();
+            }
+        }
+
+        function generateHostStats() {
+            const users = registeredUsers.filter(u => u.role === 'user');
+            const totalUsers = users.length;
+            const totalBooks = users.reduce((acc, u) => acc + (u.books || 0), 0);
+            const totalMembers = users.reduce((acc, u) => acc + (u.members || 0), 0);
+            const avgBooks = (totalBooks / totalUsers || 0).toFixed(0);
+            const avgMembers = (totalMembers / totalUsers || 0).toFixed(0);
+            
+            return `
+                <div class="stats-host-grid">
+                    <div class="stat-card"><div class="stat-icon total"><i class="fas fa-users"></i></div><div class="stat-info"><h3>Total Users</h3><h2>${totalUsers}</h2></div></div>
+                    <div class="stat-card"><div class="stat-icon books"><i class="fas fa-book"></i></div><div class="stat-info"><h3>Total Books</h3><h2>${totalBooks}</h2></div></div>
+                    <div class="stat-card"><div class="stat-icon members"><i class="fas fa-user-friends"></i></div><div class="stat-info"><h3>Total Members</h3><h2>${totalMembers}</h2></div></div>
+                    <div class="stat-card"><div class="stat-icon avg"><i class="fas fa-chart-line"></i></div><div class="stat-info"><h3>Avg Books/User</h3><h2>${avgBooks}</h2></div></div>
+                    <div class="stat-card"><div class="stat-icon avg"><i class="fas fa-chart-bar"></i></div><div class="stat-info"><h3>Avg Members/User</h3><h2>${avgMembers}</h2></div></div>
+                </div>
+            `;
+        }
+
+        function generateComparisonCharts() {
+            const users = registeredUsers.filter(u => u.role === 'user');
+            const maxBooks = Math.max(...users.map(u => u.books || 0), 1);
+            const maxMembers = Math.max(...users.map(u => u.members || 0), 1);
+            
+            let chartHTML = `
+                <div class="panel">
+                    <div class="panel-header"><h2>📊 Books vs Members per User</h2></div>
+                    <div class="legend">
+                        <div class="legend-item"><span class="dot dot-blue"></span> Books</div>
+                        <div class="legend-item"><span class="dot dot-green"></span> Members</div>
+                    </div>
+                    <div class="chart-container">
+            `;
+
+            const sortedUsers = [...users].sort((a, b) => (b.books || 0) - (a.books || 0));
+            
+            sortedUsers.forEach((user, index) => {
+                const bookPct = ((user.books || 0) / maxBooks) * 100;
+                const memberPct = ((user.members || 0) / maxMembers) * 100;
+                
+                chartHTML += `
+                    <div class="chart-row">
+                        <div class="label">${user.name}</div>
+                        <div class="bars">
+                            <div class="bar-track">
+                                <div class="bar-fill bar-blue" style="width:${bookPct}%;" data-width="${bookPct}">${user.books || 0}</div>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill bar-green" style="width:${memberPct}%;" data-width="${memberPct}">${user.members || 0}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            chartHTML += `</div></div>`;
+
+            chartHTML += `
+                <div class="panel">
+                    <div class="panel-header"><h2>📋 User Summary</h2></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr><th>User</th><th>Books</th><th>Members</th><th>Total</th><th>Ratio (Books:Members)</th></tr>
+                            </thead>
+                            <tbody>
+                                ${sortedUsers.map(u => `
+                                    <tr>
+                                        <td><strong>${u.name}</strong></td>
+                                        <td><span style="color:#3b82f6;font-weight:600;">${u.books || 0}</span></td>
+                                        <td><span style="color:#10b981;font-weight:600;">${u.members || 0}</span></td>
+                                        <td>${(u.books || 0) + (u.members || 0)}</td>
+                                        <td>${((u.books || 0) / (u.members || 1)).toFixed(1)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            return chartHTML;
+        }
+
+        function animateCharts() {
+            document.querySelectorAll('.bar-fill').forEach((bar, i) => {
+                setTimeout(() => {
+                    const width = bar.getAttribute('data-width') || bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 50);
+                }, i * 100);
             });
         }
 
-        function switchTab(tab, el) {
-            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            if (el) el.classList.add('active');
-            document.querySelectorAll('[id$="-view"]').forEach(v => v.style.display = 'none');
-            const view = document.getElementById(tab + '-view');
-            if (view) view.style.display = 'block';
-            updateDashboard();
-            if (tab === 'books') { renderBooks(); populateCategoryFilter(); }
-            if (tab === 'members') renderMembers();
-            if (tab === 'issue') renderIssueReturn();
-            if (tab === 'history') renderHistory();
-            if (tab === 'reports') renderReports();
+        function deleteUser(email) {
+            if (confirm(`Delete user: ${email}?`)) {
+                registeredUsers = registeredUsers.filter(u => u.email !== email);
+                saveAll();
+                renderManageUsers();
+                document.getElementById('userCount').textContent = registeredUsers.length;
+            }
         }
 
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('mobile-open'); }
+        function switchTab(tab, el) {
+            if (currentUser.role === 'host') {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                if (el) el.classList.add('active');
+                document.querySelectorAll('#mainContent > div').forEach(v => v.style.display = 'none');
+                let view = document.getElementById(tab + '-view');
+                if (!view) { view = document.createElement('div'); view.id = tab + '-view'; document.getElementById('mainContent').appendChild(view); }
+                view.style.display = 'block';
+                
+                if (tab === 'manageUsers') {
+                    renderManageUsers();
+                }
+                if (tab === 'hostDashboard') {
+                    const mainContent = document.getElementById('mainContent');
+                    const currentHTML = mainContent.innerHTML;
+                    mainContent.innerHTML = currentHTML;
+                    setTimeout(() => animateCharts(), 500);
+                }
+                return;
+            }
+
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if (el) el.classList.add('active');
+            document.querySelectorAll('#mainContent > div').forEach(v => v.style.display = 'none');
+            let view = document.getElementById(tab + '-view');
+            if (!view) { view = document.createElement('div'); view.id = tab + '-view'; document.getElementById('mainContent').appendChild(view); }
+            view.style.display = 'block';
+            updateDashboard();
+            if (tab === 'books') { view.innerHTML = getBooksHTML(); populateCategoryFilter(); renderBooks(); }
+            if (tab === 'members') { view.innerHTML = getMembersHTML(); renderMembers(); }
+            if (tab === 'issue') { view.innerHTML = getIssueHTML(); renderIssueReturn(); }
+            if (tab === 'history') { view.innerHTML = getHistoryHTML(); renderHistory(); }
+            if (tab === 'reports') { view.innerHTML = getReportsHTML(); renderReports(); }
+        }
+
+        function getBooksHTML() { return `<div class="header"><div class="header-left"><h1>📚 Books</h1></div><button class="btn btn-primary" onclick="openModal('addBookModal')"><i class="fas fa-plus"></i> Add Book</button></div><div class="panel"><div class="panel-header"><h2>All Books</h2><div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" placeholder="Search..." id="bookSearch" onkeyup="filterBooks()" style="padding:8px 12px;border-radius:8px;border:2px solid #e2e8f0;width:160px;"><select id="statusFilter" onchange="filterBooks()" style="padding:8px 12px;border-radius:8px;border:2px solid #e2e8f0;"><option value="all">All</option><option value="Available">Available</option><option value="Issued">Issued</option></select><select id="categoryFilter" onchange="filterBooks()" style="padding:8px 12px;border-radius:8px;border:2px solid #e2e8f0;"><option value="all">All Categories</option></select></div></div><div class="table-container"><table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="booksTable"></tbody></table></div></div>`; }
+        function getMembersHTML() { return `<div class="header"><div class="header-left"><h1>👥 Members</h1></div><button class="btn btn-primary" onclick="openModal('addMemberModal')"><i class="fas fa-plus"></i> Add Member</button></div><div class="panel"><div class="panel-header"><h2>All Members</h2><input type="text" placeholder="Search..." id="memberSearch" onkeyup="filterMembers()" style="padding:8px 12px;border-radius:8px;border:2px solid #e2e8f0;width:200px;"></div><div class="table-container"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Borrowed</th><th>Join Date</th><th>Actions</th></tr></thead><tbody id="membersTable"></tbody></table></div></div>`; }
+        function getIssueHTML() { return `<div class="header"><div class="header-left"><h1>📤 Issue & Return</h1></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;"><div class="panel"><h2>Issue Book</h2><div class="form-group"><label>Book</label><select id="issueBookSelect"><option value="">Choose...</option></select></div><div class="form-group"><label>Member</label><select id="issueMemberSelect"><option value="">Choose...</option></select></div><div class="form-group"><label>Due Date</label><input type="date" id="dueDate"></div><button class="btn btn-primary" onclick="issueBook()">Issue</button></div><div class="panel"><h2>Return Book</h2><div class="form-group"><label>Book</label><select id="returnBookSelect"><option value="">Choose...</option></select></div><button class="btn btn-warning" onclick="returnBook()">Return</button></div></div>`; }
+        function getHistoryHTML() { return `<div class="header"><div class="header-left"><h1>📜 History</h1></div><button class="btn btn-danger btn-sm" onclick="clearHistory()">Clear</button></div><div class="panel"><div class="table-container"><table><thead><tr><th>Date</th><th>Type</th><th>Book</th><th>Member</th><th>Due</th><th>Status</th></tr></thead><tbody id="historyTable"></tbody></table></div></div>`; }
+        function getReportsHTML() { return `<div class="header"><div class="header-left"><h1>📊 Reports</h1></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;"><div class="panel"><h2>Categories</h2><div id="categoryChart" style="max-height:280px;overflow-y:auto;"></div></div><div class="panel"><h2>Top Borrowers</h2><div id="topBorrowers" style="max-height:280px;overflow-y:auto;"></div></div></div>`; }
+
         function openModal(id) { document.getElementById(id).classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
+        function animateCounter(el, target) {
+            if (!el) return;
+            const dur = 500, inc = target / (dur / 16);
+            let cur = 0;
+            const t = setInterval(() => { cur += inc; if (cur >= target) { el.textContent = target; clearInterval(t); } else { el.textContent = Math.floor(cur); } }, 16);
+        }
+
         function updateDashboard() {
+            if (currentUser.role === 'host') {
+                return;
+            }
             updateMemberBorrowCounts();
-            document.getElementById('totalBooks').textContent = books.length;
-            document.getElementById('availableBooks').textContent = books.filter(b => b.status === 'Available').length;
-            document.getElementById('issuedBooks').textContent = books.filter(b => b.status === 'Issued').length;
-            document.getElementById('totalMembers').textContent = members.length;
-            document.getElementById('bookCount').textContent = books.length;
-            document.getElementById('memberCount').textContent = members.length;
-            document.getElementById('allBooksTable').innerHTML = books.map(b => `<tr><td>#${b.id}</td><td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.category||'Uncategorized'}</td><td><span class="status-badge ${b.status==='Available'?'status-available':'status-issued'}">${b.status}</span></td></tr>`).join('') || '<tr><td colspan="5">No books</td></tr>';
-            document.getElementById('allMembersTable').innerHTML = members.map(m => `<tr><td>#${m.id}</td><td><strong>${m.name}</strong></td><td>${m.email}</td><td>${m.phone||'N/A'}</td><td>${m.booksBorrowed||0}</td><td>${m.joinDate}</td></tr>`).join('') || '<tr><td colspan="6">No members</td></tr>';
+            
+            const totalBooks = books.length;
+            const availableBooks = books.filter(b => b.status === 'Available').length;
+            const issuedBooks = books.filter(b => b.status === 'Issued').length;
+            const totalMembers = members.length;
+            
+            animateCounter(document.getElementById('totalBooks'), totalBooks);
+            animateCounter(document.getElementById('availableBooks'), availableBooks);
+            animateCounter(document.getElementById('issuedBooks'), issuedBooks);
+            animateCounter(document.getElementById('totalMembers'), totalMembers);
+            
+            const bc = document.getElementById('bookCount'); if (bc) bc.textContent = totalBooks;
+            const mc = document.getElementById('memberCount'); if (mc) mc.textContent = totalMembers;
+            
+            const abt = document.getElementById('allBooksTable');
+            if (abt) {
+                abt.innerHTML = books.length ? books.map(b => `
+                    <tr>
+                        <td>#${b.id}</td>
+                        <td><strong>${b.title}</strong></td>
+                        <td>${b.author}</td>
+                        <td>${b.category||'Uncategorized'}</td>
+                        <td><span class="status-badge ${b.status==='Available'?'status-available':'status-issued'}">${b.status}</span></td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-book-open"></i><h3>No Books</h3></div></td></tr>';
+            }
+            
+            const amt = document.getElementById('allMembersTable');
+            if (amt) {
+                amt.innerHTML = members.length ? members.map(m => `
+                    <tr>
+                        <td>#${m.id}</td>
+                        <td><strong>${m.name}</strong></td>
+                        <td>${m.email}</td>
+                        <td>${m.phone||'N/A'}</td>
+                        <td>${m.booksBorrowed||0}</td>
+                        <td>${m.joinDate}</td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i><h3>No Members</h3></div></td></tr>';
+            }
+        }
+
+        function updateMemberBorrowCounts() {
+            members.forEach(m => { 
+                m.booksBorrowed = transactions.filter(t => t.memberId === m.id && t.type === 'issue' && !t.returned).length; 
+            });
         }
 
         function addBook() {
-            const title = document.getElementById('bookTitle').value.trim();
-            const author = document.getElementById('bookAuthor').value.trim();
-            const category = document.getElementById('bookCategory').value;
-            const isbn = document.getElementById('bookISBN').value.trim();
-            if (!title || !author) return alert('Please fill Title and Author');
-            books.push({ id: books.length ? Math.max(...books.map(b => b.id)) + 1 : 1, title, author, category: category || 'Uncategorized', isbn, status: 'Available' });
-            saveData(); closeModal('addBookModal');
-            ['bookTitle','bookAuthor','bookISBN'].forEach(id => document.getElementById(id).value = '');
-            document.getElementById('bookCategory').value = '';
-            renderBooks(); populateCategoryFilter(); updateDashboard();
+            const title = document.getElementById('bookTitle')?.value.trim();
+            const author = document.getElementById('bookAuthor')?.value.trim();
+            if (!title || !author) return alert('Fill required fields');
+            books.push({ id: books.length ? Math.max(...books.map(b => b.id)) + 1 : 1, title, author, category: document.getElementById('bookCategory')?.value || 'Uncategorized', isbn: document.getElementById('bookISBN')?.value || '', status: 'Available' });
+            saveAll(); closeModal('addBookModal');
+            ['bookTitle','bookAuthor','bookISBN'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const ce = document.getElementById('bookCategory'); if (ce) ce.value = '';
+            populateCategoryFilter(); renderBooks(); updateDashboard();
         }
 
         function addMember() {
-            const name = document.getElementById('memberName').value.trim();
-            const email = document.getElementById('memberEmail').value.trim();
-            const phone = document.getElementById('memberPhone').value.trim();
-            const address = document.getElementById('memberAddress').value.trim();
-            if (!name || !email) return alert('Please fill Name and Email');
-            members.push({ id: members.length ? Math.max(...members.map(m => m.id)) + 1 : 1, name, email, phone, address, booksBorrowed: 0, joinDate: new Date().toLocaleDateString('en-GB') });
-            saveData(); closeModal('addMemberModal');
-            ['memberName','memberEmail','memberPhone','memberAddress'].forEach(id => document.getElementById(id).value = '');
+            const name = document.getElementById('memberName')?.value.trim();
+            const email = document.getElementById('memberEmail')?.value.trim();
+            if (!name || !email) return alert('Fill required fields');
+            members.push({ id: members.length ? Math.max(...members.map(m => m.id)) + 1 : 1, name, email, phone: document.getElementById('memberPhone')?.value || '', address: document.getElementById('memberAddress')?.value || '', joinDate: new Date().toLocaleDateString('en-GB') });
+            saveAll(); closeModal('addMemberModal');
+            ['memberName','memberEmail','memberPhone','memberAddress'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             renderMembers(); updateDashboard();
         }
 
@@ -871,119 +1370,91 @@
             if (s) f = f.filter(b => b.title.toLowerCase().includes(s) || b.author.toLowerCase().includes(s));
             if (st !== 'all') f = f.filter(b => b.status === st);
             if (cat !== 'all') f = f.filter(b => b.category === cat);
-            document.getElementById('booksTable').innerHTML = f.map(b => `<tr><td>#${b.id}</td><td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.category||'Uncategorized'}</td><td><span class="status-badge ${b.status==='Available'?'status-available':'status-issued'}">${b.status}</span></td><td><button class="btn btn-sm btn-danger" onclick="deleteBook(${b.id})"><i class="fas fa-trash"></i> Delete</button></td></tr>`).join('') || '<tr><td colspan="6">No books found</td></tr>';
+            const bt = document.getElementById('booksTable');
+            if (bt) bt.innerHTML = f.length ? f.map(b => `<tr><td>#${b.id}</td><td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.category||'Uncategorized'}</td><td><span class="status-badge ${b.status==='Available'?'status-available':'status-issued'}">${b.status}</span></td><td><button class="btn btn-sm btn-danger" onclick="deleteBook(${b.id})">Delete</button></td></tr>`).join('') : '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-book"></i><h3>No Books</h3></div></td></tr>';
         }
 
         function filterBooks() { renderBooks(); }
-
-        function deleteBook(id) {
-            if (confirm('Delete this book?')) { books = books.filter(b => b.id !== id); saveData(); renderBooks(); populateCategoryFilter(); updateDashboard(); }
-        }
+        function deleteBook(id) { if (confirm('Delete?')) { books = books.filter(b => b.id !== id); saveAll(); populateCategoryFilter(); renderBooks(); updateDashboard(); } }
 
         function renderMembers() {
-            updateMemberBorrowCounts();
             const s = (document.getElementById('memberSearch')?.value || '').toLowerCase();
             let f = members;
             if (s) f = f.filter(m => m.name.toLowerCase().includes(s) || m.email.toLowerCase().includes(s));
-            document.getElementById('membersTable').innerHTML = f.map(m => `<tr><td>#${m.id}</td><td><strong>${m.name}</strong></td><td>${m.email}</td><td>${m.phone||'N/A'}</td><td>${m.booksBorrowed||0}</td><td>${m.joinDate}</td><td><button class="btn btn-sm btn-danger" onclick="deleteMember(${m.id})"><i class="fas fa-trash"></i> Delete</button></td></tr>`).join('') || '<tr><td colspan="7">No members found</td></tr>';
+            const mt = document.getElementById('membersTable');
+            if (mt) mt.innerHTML = f.length ? f.map(m => `<tr><td>#${m.id}</td><td><strong>${m.name}</strong></td><td>${m.email}</td><td>${m.phone||'N/A'}</td><td>${m.booksBorrowed||0}</td><td>${m.joinDate}</td><td><button class="btn btn-sm btn-danger" onclick="deleteMember(${m.id})">Delete</button></td></tr>`).join('') : '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-user-plus"></i><h3>No Members</h3></div></td></tr>';
         }
 
         function filterMembers() { renderMembers(); }
-
-        function deleteMember(id) {
-            if (confirm('Delete this member?')) { members = members.filter(m => m.id !== id); saveData(); renderMembers(); updateDashboard(); }
-        }
+        function deleteMember(id) { if (confirm('Delete?')) { members = members.filter(m => m.id !== id); saveAll(); renderMembers(); updateDashboard(); } }
 
         function renderIssueReturn() {
             const avail = books.filter(b => b.status === 'Available');
             const issued = books.filter(b => b.status === 'Issued');
-            document.getElementById('issueBookSelect').innerHTML = '<option value="">Choose available book...</option>' + avail.map(b => `<option value="${b.id}">${b.title} by ${b.author}</option>`).join('');
-            document.getElementById('issueMemberSelect').innerHTML = '<option value="">Choose member...</option>' + members.map(m => `<option value="${m.id}">${m.name} (${m.email})</option>`).join('');
-            document.getElementById('returnBookSelect').innerHTML = '<option value="">Choose issued book...</option>' + issued.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
-            const tom = new Date(); tom.setDate(tom.getDate() + 1);
-            document.getElementById('dueDate').min = tom.toISOString().split('T')[0];
+            const ibs = document.getElementById('issueBookSelect'); if (ibs) ibs.innerHTML = '<option value="">Choose...</option>' + avail.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
+            const ims = document.getElementById('issueMemberSelect'); if (ims) ims.innerHTML = '<option value="">Choose...</option>' + members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            const rbs = document.getElementById('returnBookSelect'); if (rbs) rbs.innerHTML = '<option value="">Choose...</option>' + issued.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
         }
 
         function issueBook() {
-            const bid = parseInt(document.getElementById('issueBookSelect').value);
-            const mid = parseInt(document.getElementById('issueMemberSelect').value);
-            const dd = document.getElementById('dueDate').value;
+            const bid = parseInt(document.getElementById('issueBookSelect')?.value);
+            const mid = parseInt(document.getElementById('issueMemberSelect')?.value);
             if (!bid || !mid) return alert('Select book and member');
             const book = books.find(b => b.id === bid);
-            if (!book || book.status !== 'Available') return alert('Book already issued!');
+            if (!book || book.status !== 'Available') return alert('Not available!');
             book.status = 'Issued';
             const member = members.find(m => m.id === mid);
-            transactions.push({ id: Date.now(), type: 'issue', bookId: book.id, bookTitle: book.title, memberId: member.id, memberName: member.name, date: new Date().toISOString(), dueDate: dd || 'Not specified', returned: false });
-            saveData(); updateDashboard(); renderIssueReturn(); updateNotifications();
-            alert(`✅ "${book.title}" issued to ${member.name}`);
+            transactions.push({ id: Date.now(), type: 'issue', bookId: book.id, bookTitle: book.title, memberId: member.id, memberName: member.name, date: new Date().toISOString(), dueDate: document.getElementById('dueDate')?.value || 'N/A', returned: false });
+            saveAll(); updateDashboard(); renderIssueReturn();
         }
 
         function returnBook() {
-            const bid = parseInt(document.getElementById('returnBookSelect').value);
+            const bid = parseInt(document.getElementById('returnBookSelect')?.value);
             if (!bid) return alert('Select a book');
             const book = books.find(b => b.id === bid);
-            if (!book || book.status !== 'Issued') return alert('Book not issued!');
+            if (!book || book.status !== 'Issued') return alert('Not issued!');
             const last = transactions.filter(t => t.bookId === bid && t.type === 'issue' && !t.returned).pop();
             if (last) last.returned = true;
             book.status = 'Available';
-            transactions.push({ id: Date.now(), type: 'return', bookId: book.id, bookTitle: book.title, memberId: last ? last.memberId : null, memberName: last ? last.memberName : 'Unknown', date: new Date().toISOString() });
-            saveData(); updateDashboard(); renderIssueReturn(); updateNotifications();
-            alert(`✅ "${book.title}" returned`);
+            transactions.push({ id: Date.now(), type: 'return', bookId: book.id, bookTitle: book.title, memberId: last?.memberId || null, memberName: last?.memberName || 'Unknown', date: new Date().toISOString() });
+            saveAll(); updateDashboard(); renderIssueReturn();
         }
 
         function renderHistory() {
-            if (!transactions.length) {
-                document.getElementById('historyTable').innerHTML = '<tr><td colspan="6">No transactions</td></tr>';
-                return;
-            }
-            document.getElementById('historyTable').innerHTML = transactions.slice().reverse().map(t => `<tr><td>${new Date(t.date).toLocaleDateString()}</td><td><span class="status-badge ${t.type==='issue'?'status-issued':'status-available'}">${t.type.toUpperCase()}</span></td><td>${t.bookTitle}</td><td>${t.memberName}</td><td>${t.dueDate||'N/A'}</td><td>${t.type==='return'?'Returned':(t.returned?'Returned':'Active')}</td></tr>`).join('');
+            const ht = document.getElementById('historyTable');
+            if (ht) ht.innerHTML = transactions.length ? transactions.slice().reverse().map(t => `<tr><td>${new Date(t.date).toLocaleDateString()}</td><td><span class="status-badge ${t.type==='issue'?'status-issued':'status-available'}">${t.type.toUpperCase()}</span></td><td>${t.bookTitle}</td><td>${t.memberName}</td><td>${t.dueDate||'N/A'}</td><td>${t.type==='return'?'Returned':(t.returned?'Returned':'Active')}</td></tr>`).join('') : '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-history"></i><h3>No Transactions</h3></div></td></tr>';
         }
 
         function clearHistory() {
-            if (confirm('Clear all history? This will also reset all book statuses to Available.')) {
-                books.forEach(b => b.status = 'Available');
-                transactions = [];
-                saveData();
-                renderHistory();
-                updateDashboard();
-                updateNotifications();
-            }
+            if (confirm('Clear all?')) { books.forEach(b => b.status = 'Available'); transactions = []; saveAll(); renderHistory(); updateDashboard(); }
         }
 
         function renderReports() {
             const cats = {};
             books.forEach(b => { const c = b.category || 'Uncategorized'; cats[c] = (cats[c] || 0) + 1; });
-            document.getElementById('categoryChart').innerHTML = Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([c,n]) => `<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #e2e8f0;"><span>${c}</span><span><strong>${n}</strong> books</span></div>`).join('') || '<p style="text-align:center;padding:20px;">No data</p>';
-            updateMemberBorrowCounts();
+            const cc = document.getElementById('categoryChart');
+            if (cc) cc.innerHTML = Object.keys(cats).length ? Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([c,n]) => `<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0;"><span>${c}</span><strong>${n}</strong></div>`).join('') : '<div class="empty-state"><i class="fas fa-chart-pie"></i><h3>No Data</h3></div>';
             const top = [...members].filter(m => (m.booksBorrowed||0) > 0).sort((a,b) => (b.booksBorrowed||0)-(a.booksBorrowed||0)).slice(0,10);
-            document.getElementById('topBorrowers').innerHTML = top.length ? top.map((m,i) => `<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #e2e8f0;"><span>#${i+1} ${m.name}</span><span><strong>${m.booksBorrowed||0}</strong> books</span></div>`).join('') : '<p style="text-align:center;padding:20px;">No active borrowers</p>';
+            const tb = document.getElementById('topBorrowers');
+            if (tb) tb.innerHTML = top.length ? top.map((m,i) => `<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0;"><span>#${i+1} ${m.name}</span><strong>${m.booksBorrowed||0}</strong></div>`).join('') : '<div class="empty-state"><i class="fas fa-trophy"></i><h3>No Borrowers</h3></div>';
         }
 
-        function globalSearch() {
-            const t = document.getElementById('globalSearch').value.toLowerCase();
-            if (t.length < 2) return;
-            const fb = books.filter(b => b.title.toLowerCase().includes(t) || b.author.toLowerCase().includes(t));
-            const fm = members.filter(m => m.name.toLowerCase().includes(t) || m.email.toLowerCase().includes(t));
-            if (fb.length) {
-                switchTab('books', document.querySelector('[data-tab="books"]'));
-                document.getElementById('bookSearch').value = t;
-                filterBooks();
-            } else if (fm.length) {
-                switchTab('members', document.querySelector('[data-tab="members"]'));
-                document.getElementById('memberSearch').value = t;
-                filterMembers();
-            }
+        saveAll();
+        if (sessionStorage.getItem('libLoggedIn') === 'true') {
+            currentUser = JSON.parse(sessionStorage.getItem('libUser'));
+            if (currentUser) showDashboard();
+            else showLoginPage();
+        } else if (localStorage.getItem('libRemembered') === 'true') {
+            const savedEmail = localStorage.getItem('libSavedEmail');
+            currentUser = registeredUsers.find(u => u.email === savedEmail);
+            if (currentUser) { sessionStorage.setItem('libLoggedIn', 'true'); sessionStorage.setItem('libUser', JSON.stringify(currentUser)); showDashboard(); }
+            else showLoginPage();
+        } else {
+            showLoginPage();
+            const savedEmail = localStorage.getItem('libSavedEmail');
+            if (savedEmail) { document.getElementById('loginEmail').value = savedEmail; document.getElementById('rememberMe').checked = true; }
         }
-
-        saveData();
-        updateDashboard();
-        populateCategoryFilter();
-        renderBooks();
-        updateNotifications();
-
-        window.onclick = function(e) {
-            if (e.target.classList.contains('modal')) e.target.classList.remove('active');
-        };
+        window.onclick = function(e) { if (e.target.classList.contains('modal')) e.target.classList.remove('active'); };
     </script>
 </body>
 </html>
